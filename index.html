@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Studio Pro</title>
+<meta name="theme-color" content="#1c1a16">
+<meta name="description" content="Edit, merge, split, redact and convert PDFs — fully offline, in your browser.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PDF Studio">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  /* ── Paper & Ink palette ── */
+  --bg:#f2efe9;
+  --bg-grad:linear-gradient(180deg,#f8f6f1 0%,#efece3 100%);
+  --surface:#ffffff;
+  --surface-glass:rgba(255,255,255,0.74);
+  --surface-glass-strong:rgba(255,255,255,0.9);
+  --surface2:#f1eee6;
+  --border:rgba(27,25,21,0.09);
+  --border2:rgba(27,25,21,0.17);
+  --accent:#e2491f;
+  --accent2:#bd3914;
+  --accent-glow:rgba(226,73,31,0.22);
+  --accent-light:rgba(226,73,31,0.10);
+  --blue:#2454e2;
+  --blue-light:rgba(36,84,226,0.10);
+  --green:#147a55;
+  --green-light:rgba(20,122,85,0.10);
+  --red:#c81e4a;
+  --red-light:rgba(200,30,74,0.10);
+  --amber:#a8700a;
+  --amber-light:rgba(168,112,10,0.10);
+  --purple:#6d3fd1;
+  --purple-light:rgba(109,63,209,0.10);
+  --text:#1c1a16;
+  --text2:#5c584f;
+  --text3:#9b968b;
+  --r:14px;--r-sm:10px;--r-lg:20px;--r-xl:26px;
+  --shadow:0 1px 2px rgba(27,25,21,0.05),0 4px 16px rgba(27,25,21,0.06);
+  --shadow-lg:0 16px 44px rgba(27,25,21,0.14),0 4px 14px rgba(27,25,21,0.08);
+  --shadow-glass:0 8px 32px rgba(27,25,21,0.10);
+  --blur:blur(20px) saturate(160%);
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --rail-h:68px;
+}
+
+/* ── BOOT SPLASH (shown instantly, hidden once the app is ready) ── */
+#bootSplash{
+  position:fixed;inset:0;z-index:99999;
+  background:var(--bg-grad);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  font-family:'Outfit',Arial,sans-serif;
+  opacity:1;transition:opacity .45s ease;
+}
+#bootSplash.hide{opacity:0;pointer-events:none}
+.boot-icon{
+  width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(135deg,#ff7a4d,#e2491f 55%,#bd3914);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 28px rgba(226,73,31,0.28);
+  animation:bootPulse 1.6s ease-in-out infinite;
+}
+.boot-icon svg{width:32px;height:32px}
+@keyframes bootPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.boot-text{font-weight:800;font-size:1.3rem;color:#1c1a16;letter-spacing:-0.5px}
+.boot-text span{color:#e2491f}
+.boot-sub{font-size:0.8rem;color:#5c584f;font-weight:500;letter-spacing:.2px}
+.boot-bar{width:140px;height:3px;border-radius:3px;background:rgba(27,25,21,0.1);overflow:hidden;margin-top:2px}
+.boot-bar::after{
+  content:'';display:block;height:100%;width:40%;border-radius:3px;
+  background:linear-gradient(90deg,#ff7a4d,#e2491f);
+  animation:bootBar 1.1s ease-in-out infinite;
+}
+@keyframes bootBar{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg-grad);
+  color:var(--text);
+  height:100vh;height:100dvh;
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+/* ── Accessibility ── */
+a,button,input,textarea,[tabindex]{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+
+/* ── TOPBAR (acts as sticky header — fixed app-shell row, always visible) ── */
+.topbar{
+  height:58px;flex-shrink:0;
+  background:var(--surface-glass);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 18px;gap:12px;
+  z-index:500;box-shadow:var(--shadow);
+  position:relative;
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:4px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#ff7a4d,var(--accent) 55%,var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px var(--accent-glow);flex-shrink:0}
+.logo-icon svg{width:17px;height:17px;color:#fff}
+.logo-text{font-weight:800;font-size:1.02rem;color:var(--text);letter-spacing:-0.5px;white-space:nowrap}
+.logo-text span{color:var(--accent)}
+.topbar-sep{width:1px;height:22px;background:var(--border);margin:0 2px;flex-shrink:0}
+.topbar-spacer{flex:1}
+.topbar-pill{
+  display:flex;align-items:center;gap:6px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:30px;padding:5px 12px;
+  font-size:0.7rem;font-weight:600;color:var(--text2);
+  flex-shrink:0;white-space:nowrap;
+}
+.topbar-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(0.8)}}
+.topbar-btn{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:30px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:0.78rem;font-weight:600;cursor:pointer;transition:.15s var(--ease);font-family:'Outfit',sans-serif;flex-shrink:0;min-height:38px}
+.topbar-btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.topbar-btn:active{transform:scale(.97)}
+.topbar-btn.primary{background:linear-gradient(135deg,#ff7a4d,var(--accent));color:#fff;border-color:transparent;box-shadow:0 3px 12px var(--accent-glow)}
+.topbar-btn.primary:hover{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 16px var(--accent-glow)}
+.btn-label{white-space:nowrap}
+
+/* ── BODY ── */
+.app-body{display:flex;flex:1;overflow:hidden;position:relative}
+
+/* ── ICON RAIL (desktop: vertical; mobile: fixed bottom tab bar) ── */
+.icon-rail{
+  width:64px;flex-shrink:0;
+  background:var(--surface-glass);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  padding:12px 0;gap:3px;z-index:400;
+}
+.rail-btn{
+  width:48px;height:48px;border-radius:var(--r-sm);
+  border:1px solid transparent;cursor:pointer;
+  background:transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  color:var(--text3);transition:all .18s var(--ease);position:relative;
+}
+.rail-btn svg{width:19px;height:19px;flex-shrink:0}
+.rail-btn span{font-size:0.5rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.rail-btn:hover{background:var(--surface2);border-color:var(--border);color:var(--text2)}
+.rail-btn:active{transform:scale(.94)}
+.rail-btn.active{background:var(--accent-light);border-color:rgba(226,73,31,0.25);color:var(--accent)}
+.rail-btn .badge{
+  position:absolute;top:5px;right:5px;
+  min-width:15px;height:15px;padding:0 3px;border-radius:8px;
+  background:var(--accent);color:#fff;
+  font-size:0.5rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:scale(0);transition:.15s var(--ease);
+  box-shadow:0 1px 4px var(--accent-glow);
+}
+.rail-btn .badge.show{opacity:1;transform:scale(1)}
+.rail-divider{width:32px;height:1px;background:var(--border);margin:6px 0}
+
+/* ── BUSY OVERLAYS (small loading-circle feedback for in-progress work) ── */
+.card-busy-overlay{position:absolute;inset:0;background:rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center;z-index:5;border-radius:inherit;-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+.card-busy-overlay .spinner{width:20px;height:20px;border-width:2.5px}
+.preview-loading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(242,239,233,0.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);z-index:3;border-radius:inherit}
+.preview-loading.show{display:flex}
+.preview-loading .spinner{width:26px;height:26px;border-width:3px}
+
+/* ── PANEL BACKDROP (mobile bottom-sheet scrim) ── */
+.panel-backdrop{
+  position:fixed;inset:0;background:rgba(20,18,15,0.38);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  z-index:540;opacity:0;pointer-events:none;transition:opacity .25s var(--ease);
+  display:none;
+}
+
+/* ── SIDE PANEL ── */
+.side-panel{
+  width:0;overflow:hidden;
+  background:var(--surface-glass-strong);
+  -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  transition:width .26s var(--ease);
+  flex-shrink:0;
+}
+.side-panel.open{width:284px}
+/* On mobile/tablet, panel-close btn is always shown; on desktop it's shown too */
+@media(min-width:761px){
+  .panel-close{display:flex}
+}
+.panel-header{
+  padding:16px 18px 12px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;display:flex;align-items:center;gap:10px;
+  white-space:nowrap;position:relative;
+}
+.panel-icon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.panel-icon svg{width:15px;height:15px}
+.panel-title{font-size:0.84rem;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.panel-close{margin-left:auto;width:30px;height:30px;border:none;background:var(--surface2);cursor:pointer;color:var(--text2);border-radius:8px;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease);flex-shrink:0}
+.panel-close:hover{background:var(--border2);color:var(--text)}
+.panel-body{flex:1;overflow-y:auto;padding:16px;min-width:284px;-webkit-overflow-scrolling:touch}
+
+/* ── SECTIONS ── */
+.p-section{margin-bottom:20px}
+.p-label{font-size:0.66rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.p-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── DROP ZONE ── */
+.drop-zone{
+  border:2px dashed var(--border2);border-radius:var(--r);
+  padding:26px 16px;text-align:center;cursor:pointer;
+  transition:border-color .25s var(--ease),background .25s var(--ease),box-shadow .25s var(--ease),transform .25s var(--ease);
+  background:var(--surface2);position:relative;overflow:hidden;
+}
+.drop-zone:hover{border-color:var(--border2);background:var(--surface2);filter:brightness(0.99)}
+.drop-zone:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.drop-zone.drag{
+  border-color:var(--accent);
+  background:var(--accent-light);
+  transform:scale(1.015);
+  box-shadow:0 0 0 5px var(--accent-glow),0 10px 30px rgba(226,73,31,0.18);
+  animation:dropPulse 1.1s ease-in-out infinite;
+}
+.drop-zone.drag .drop-icon{animation:dropIconPop .35s var(--ease) both,float 3s ease-in-out infinite .35s}
+.drop-zone.drag .drop-icon svg{color:var(--accent2)}
+.drop-zone.drag::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(226,73,31,0.07) 0 10px,transparent 10px 20px);
+  animation:dropStripes 1.4s linear infinite;
+}
+@keyframes dropPulse{0%,100%{box-shadow:0 0 0 5px var(--accent-glow),0 10px 30px rgba(226,73,31,0.18)}50%{box-shadow:0 0 0 9px var(--accent-glow),0 14px 38px rgba(226,73,31,0.24)}}
+@keyframes dropStripes{from{background-position:0 0}to{background-position:56px 0}}
+@keyframes dropIconPop{from{transform:scale(0.85)}to{transform:scale(1.08)}}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{width:46px;height:46px;margin:0 auto 11px;border-radius:13px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);animation:float 3s ease-in-out infinite;transition:transform .25s var(--ease)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.drop-icon svg{width:23px;height:23px;color:var(--accent);transition:color .2s var(--ease)}
+.drop-title{font-size:0.84rem;font-weight:700;color:var(--text);margin-bottom:3px;transition:color .2s var(--ease)}
+.drop-zone.drag .drop-title{color:var(--accent2)}
+.drop-sub{font-size:0.72rem;color:var(--text2)}.drop-sub strong{color:var(--accent)}
+.drop-zone.uploading .drop-icon,.drop-zone.uploading .drop-title,.drop-zone.uploading .drop-sub{visibility:hidden}
+.drop-zone-spinner{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;
+  background:var(--surface2);border-radius:inherit;z-index:2;
+}
+.drop-zone.uploading .drop-zone-spinner{display:flex}
+.drop-zone-spinner .spinner{width:22px;height:22px;border-width:3px}
+.drop-zone-spinner span{font-size:0.74rem;font-weight:700;color:var(--accent2)}
+.drop-zone.has-file{display:none}
+
+/* ── FILE CARD ── */
+.file-card{display:none;margin-top:9px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;gap:10px;align-items:center;box-shadow:var(--shadow);animation:cardIn .3s var(--ease) both}
+.file-card.show{display:flex}
+.file-card-icon{width:36px;height:36px;border-radius:9px;background:var(--red-light);border:1px solid rgba(200,30,74,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.file-card-icon svg{width:16px;height:16px;color:var(--red)}
+.file-card-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.file-card-name{font-size:0.74rem;font-weight:600;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'JetBrains Mono',monospace}
+.file-card-size{font-size:0.65rem;color:var(--text3)}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat-chip{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 6px;text-align:center;box-shadow:var(--shadow);transition:.15s var(--ease)}
+.stat-chip .val{font-size:1.05rem;font-weight:800;font-family:'JetBrains Mono',monospace;display:block}
+.stat-chip .lbl{font-size:0.57rem;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+.c-sel .val{color:var(--blue)}
+.c-del .val{color:var(--red)}
+.c-red .val{color:var(--amber)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:var(--r-sm);cursor:pointer;font-family:'Outfit',sans-serif;font-size:0.8rem;font-weight:600;padding:9px 14px;transition:all .15s var(--ease);white-space:nowrap;min-height:38px}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+.btn-accent{background:linear-gradient(135deg,#ff7a4d,var(--accent));color:#fff;border-color:transparent;box-shadow:0 3px 10px var(--accent-glow)}
+.btn-accent:hover{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 4px 14px var(--accent-glow)}
+.btn-blue{background:linear-gradient(135deg,#3f6dff,var(--blue));color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(36,84,226,0.25)}
+.btn-blue:hover{box-shadow:0 4px 14px rgba(36,84,226,0.3)}
+.btn-ghost{background:var(--surface);color:var(--text2);border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.btn-danger{background:var(--red-light);color:var(--red);border-color:rgba(200,30,74,0.18)}
+.btn-danger:hover{background:rgba(200,30,74,0.16)}
+.btn-success{background:var(--green-light);color:var(--green);border-color:rgba(20,122,85,0.18)}
+.btn-success:hover{background:rgba(20,122,85,0.16)}
+.btn-amber{background:var(--amber-light);color:var(--amber);border-color:rgba(168,112,10,0.18)}
+.btn-amber:hover{background:rgba(168,112,10,0.16)}
+.btn-purple{background:var(--purple-light);color:var(--purple);border-color:rgba(109,63,209,0.18)}
+.btn-purple:hover{background:rgba(109,63,209,0.16)}
+.btn-full{width:100%}
+.btn-sm{padding:7px 11px;font-size:0.74rem;min-height:34px}
+.btn-group{display:flex;gap:6px}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+
+/* ── INPUTS ── */
+.inp{width:100%;padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:0.8rem;transition:.15s var(--ease);min-height:38px}
+.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.inp::placeholder{color:var(--text3)}
+textarea.inp{resize:vertical;min-height:54px}
+
+/* ── TOOL CARDS ── */
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .18s var(--ease);margin-bottom:7px;box-shadow:var(--shadow)}
+.tool-card:hover{border-color:var(--border2);background:var(--surface2);transform:translateX(3px)}
+.tool-card:active{transform:translateX(1px) scale(.99)}
+.tool-card-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tool-card-icon svg{width:18px;height:18px}
+.tool-card-name{font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:1px}
+.tool-card-desc{font-size:0.68rem;color:var(--text2)}
+.tool-card-arrow{margin-left:auto;color:var(--text3);flex-shrink:0}
+.tool-card-arrow svg{width:14px;height:14px}
+.tc-merge .tool-card-icon{background:var(--blue-light);color:var(--blue)}
+.tc-split .tool-card-icon{background:var(--red-light);color:var(--red)}
+.tc-img .tool-card-icon{background:var(--purple-light);color:var(--purple)}
+
+/* ── STATUS ── */
+.status-bar{display:flex;align-items:center;gap:8px;padding:9px 11px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);font-size:0.74rem;color:var(--text2);box-shadow:var(--shadow)}
+.spinner{width:13px;height:13px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-bar{height:4px;background:var(--border);border-radius:4px;overflow:hidden;display:none;margin-top:7px}
+.progress-bar.show{display:block}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:4px;transition:width .3s var(--ease)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow-y:auto;background:transparent;position:relative;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+
+/* ── EMPTY STATE ── */
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:var(--text2);text-align:center;padding:50px 24px;
+  border:2px dashed transparent;border-radius:var(--r-lg);transition:border-color .25s var(--ease),background .25s var(--ease),box-shadow .25s var(--ease),transform .25s var(--ease);margin:12px;position:relative;overflow:hidden;
+}
+.empty-state.drag-over{
+  border-color:var(--accent);background:var(--accent-light);
+  transform:scale(1.008);
+  box-shadow:0 0 0 6px var(--accent-glow) inset,0 10px 36px rgba(226,73,31,0.16);
+  animation:dropPulse 1.1s ease-in-out infinite;
+}
+.empty-state.drag-over::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(226,73,31,0.06) 0 10px,transparent 10px 20px);
+  animation:dropStripes 1.4s linear infinite;
+}
+.empty-state.drag-over .empty-box{transform:scale(1.08);box-shadow:0 14px 36px rgba(226,73,31,0.22)}
+.empty-state.drag-over .empty-box svg{color:var(--accent2)}
+.empty-ring{width:116px;height:116px;border-radius:50%;background:radial-gradient(ellipse,rgba(226,73,31,0.10),transparent 70%);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.empty-box{width:78px;height:78px;background:var(--surface);border:1px solid var(--border);border-radius:20px;display:flex;align-items:center;justify-content:center;animation:float 3s ease-in-out infinite;box-shadow:var(--shadow-lg);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.empty-box svg{width:35px;height:35px;color:var(--accent);opacity:.85;transition:color .2s var(--ease)}
+.empty-h{font-size:1.4rem;font-weight:800;color:var(--text);letter-spacing:-.5px}
+.empty-p{font-size:0.85rem;max-width:300px;line-height:1.7;color:var(--text2)}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:580px;width:100%;margin-top:6px}
+.feat-chip{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:15px 11px;text-align:center;transition:.18s var(--ease);cursor:pointer;box-shadow:var(--shadow)}
+.feat-chip:hover{border-color:var(--accent);background:var(--accent-light);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.feat-chip:active{transform:translateY(0) scale(.98)}
+.feat-chip svg{width:22px;height:22px;margin:0 auto 8px;display:block}
+.feat-chip .fc-name{font-size:0.74rem;font-weight:700;color:var(--text);margin-bottom:2px}
+.feat-chip .fc-desc{font-size:0.61rem;color:var(--text2)}
+
+/* ── PAGES GRID ── */
+.pages-grid{padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.page-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-lg);overflow:hidden;transition:all .22s var(--ease);position:relative;cursor:default;animation:cardIn .32s var(--ease) both;box-shadow:var(--shadow)}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.page-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:transparent;transition:background .18s var(--ease);z-index:2;border-radius:var(--r-lg) var(--r-lg) 0 0}
+.page-card:hover{border-color:rgba(226,73,31,0.4);box-shadow:0 0 0 2px var(--accent-glow),0 12px 32px rgba(27,25,21,0.13);transform:translateY(-4px)}
+.page-card:hover::before{background:linear-gradient(90deg,#ff7a4d,var(--accent))}
+.page-card.selected{border-color:var(--blue);box-shadow:0 0 0 2.5px var(--blue),0 8px 24px rgba(36,84,226,0.16)}
+.page-card.selected::before{background:linear-gradient(90deg,#3f6dff,var(--blue))}
+.page-card.deleted{opacity:.55;filter:grayscale(.7)}
+.page-header{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.page-num{font-size:0.72rem;font-weight:700;color:var(--text2);font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:5px}
+.page-num strong{color:var(--text);font-size:0.85rem}
+.page-num .pg-orig{opacity:.4;font-size:0.58rem}
+.page-canvas-wrap{background:linear-gradient(180deg,var(--surface2) 0%,#e8e4db 100%);display:flex;align-items:center;justify-content:center;padding:14px 12px;min-height:160px;position:relative}
+.page-canvas-wrap canvas{max-width:100%;height:auto;border-radius:5px;box-shadow:0 4px 16px rgba(27,25,21,0.18),0 1px 4px rgba(27,25,21,0.10);display:block}
+/* 4 big action buttons row */
+.page-actions-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0;border-top:1px solid var(--border)}
+.pab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 4px 9px;border:none;background:var(--surface);cursor:pointer;color:var(--text3);font-family:'Outfit',sans-serif;font-size:0.56rem;font-weight:700;letter-spacing:.3px;text-transform:uppercase;transition:all .16s var(--ease)}
+.pab:not(:last-child){border-right:1px solid var(--border)}
+.pab svg{width:17px;height:17px;flex-shrink:0;transition:transform .16s var(--ease)}
+.pab:hover{background:var(--surface2);color:var(--text)}
+.pab:active{transform:scale(.93)}
+.pab.pab-view:hover{color:var(--blue);background:var(--blue-light)}
+.pab.pab-view:hover svg{transform:scale(1.15)}
+.pab.pab-rotate:hover{color:var(--amber);background:var(--amber-light)}
+.pab.pab-rotate:hover svg{transform:rotate(90deg)}
+.pab.pab-select{transition:all .16s var(--ease)}
+.pab.pab-select:hover,.pab.pab-select.is-sel{color:var(--blue);background:var(--blue-light)}
+.pab.pab-delete:hover{color:var(--red);background:var(--red-light)}
+.pab.pab-delete.is-del{color:var(--red);background:var(--red-light)}
+.pab.pab-restore:hover{color:var(--green);background:var(--green-light)}
+
+/* ── DELETED OVERLAY ── */
+.page-del-overlay{
+  position:absolute;inset:0;
+  background:rgba(200,30,74,0.13);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;z-index:10;
+  border-radius:0;
+  pointer-events:all;
+}
+.page-del-overlay-label{
+  display:flex;align-items:center;gap:5px;
+  background:var(--red);color:#fff;
+  font-size:0.62rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
+  padding:4px 12px;border-radius:30px;
+  box-shadow:0 2px 8px rgba(200,30,74,0.35);
+}
+.page-del-overlay-label svg{width:11px;height:11px}
+.page-undelete-btn{
+  display:flex;align-items:center;gap:6px;
+  background:#fff;color:var(--red);
+  border:1.5px solid rgba(200,30,74,0.3);
+  font-family:'Outfit',sans-serif;font-size:0.72rem;font-weight:700;
+  padding:7px 16px;border-radius:20px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(200,30,74,0.18);
+  transition:all .16s var(--ease);
+}
+.page-undelete-btn:hover{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 4px 14px rgba(200,30,74,0.35);transform:scale(1.04)}
+.page-undelete-btn:active{transform:scale(.97)}
+.page-undelete-btn svg{width:13px;height:13px;flex-shrink:0}
+.redact-wrap{position:relative;display:inline-block}
+.redact-canvas{position:absolute;top:0;left:0;cursor:crosshair;opacity:0;pointer-events:none;transition:.15s var(--ease)}
+.redact-canvas.active{opacity:1;pointer-events:all}
+
+/* ── SELECTION TOOLBAR ── */
+.sel-toolbar{
+  position:sticky;bottom:0;
+  background:var(--surface-glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
+  border-top:1px solid var(--border);
+  padding:11px 18px;
+  display:flex;align-items:center;gap:8px;
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:.22s var(--ease);
+  box-shadow:0 -6px 20px rgba(27,25,21,0.07);
+  flex-wrap:wrap;
+}
+.sel-toolbar.show{opacity:1;pointer-events:all;transform:none}
+.sel-count{font-size:0.8rem;font-weight:700;color:var(--text);margin-right:4px}
+
+/* ── MODE BADGE ── */
+.mode-badge{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:rgba(226,73,31,0.16);border:1px solid rgba(226,73,31,0.32);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--accent2);font-size:0.76rem;font-weight:700;padding:7px 19px;border-radius:30px;z-index:600;display:none;animation:fadeIn .25s var(--ease);box-shadow:var(--shadow-lg)}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-50%) translateY(-6px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.mode-badge.show{display:block}
+
+/* ── MODALS ── */
+.modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.22s var(--ease)}
+.modal.open{opacity:1;pointer-events:all}
+.modal-overlay{position:absolute;inset:0;background:rgba(20,18,15,0.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal-box{position:relative;background:var(--surface-glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:var(--r-lg);width:100%;max-width:480px;margin:0 18px;box-shadow:var(--shadow-lg);border:1px solid var(--border);transform:scale(.96) translateY(10px);transition:.22s var(--ease);overflow:hidden}
+.modal.open .modal-box{transform:none}
+.modal-header{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:0.9rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:9px}
+.modal-close{width:30px;height:30px;border:none;background:var(--surface2);cursor:pointer;color:var(--text2);border-radius:8px;display:flex;align-items:center;justify-content:center;transition:.15s var(--ease)}
+.modal-close:hover{background:var(--border2);color:var(--text)}
+.modal-body{padding:18px 20px;max-height:55vh;overflow-y:auto}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px;justify-content:flex-end;flex-wrap:wrap}
+
+/* merge */
+.merge-zone{border:2px dashed var(--border2);border-radius:var(--r);padding:24px;text-align:center;cursor:pointer;transition:border-color .25s var(--ease),background .25s var(--ease),box-shadow .25s var(--ease),transform .25s var(--ease);position:relative;margin-bottom:14px;background:var(--surface2);overflow:hidden}
+.merge-zone:hover{filter:brightness(0.99)}
+.merge-zone.drag{
+  border-color:var(--accent);background:var(--accent-light);
+  transform:scale(1.012);
+  box-shadow:0 0 0 5px var(--accent-glow),0 10px 28px rgba(226,73,31,0.16);
+  animation:dropPulse 1.1s ease-in-out infinite;
+}
+.merge-zone.drag::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(226,73,31,0.06) 0 10px,transparent 10px 20px);
+  animation:dropStripes 1.4s linear infinite;
+}
+.merge-zone input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#imgZone.drag{
+  border-color:var(--purple)!important;background:var(--purple-light)!important;
+  box-shadow:0 0 0 5px rgba(109,63,209,0.22),0 10px 28px rgba(109,63,209,0.18);
+}
+#imgZone.drag::before{background:repeating-linear-gradient(45deg,rgba(109,63,209,0.07) 0 10px,transparent 10px 20px)}
+.merge-file-list{display:flex;flex-direction:column;gap:6px;margin-bottom:11px;max-height:180px;overflow-y:auto}
+.mf-row{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 11px}
+.mf-icon{width:28px;height:28px;background:var(--red-light);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mf-icon svg{width:13px;height:13px;color:var(--red)}
+.mf-name{font-size:0.74rem;font-weight:600;color:var(--text);font-family:'JetBrains Mono',monospace;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mf-pages{font-size:0.66rem;color:var(--text3);flex-shrink:0}
+.mf-del{cursor:pointer;color:var(--red);font-size:1rem;width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:none;border:none;border-radius:8px;transition:.15s var(--ease)}
+.mf-del:hover{background:var(--red-light)}
+
+/* split */
+.split-radio-group{display:flex;flex-direction:column;gap:7px}
+.split-radio{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);cursor:pointer;transition:.15s var(--ease)}
+.split-radio:hover{border-color:var(--border2)}
+.split-radio.active{border-color:var(--accent);background:var(--accent-light)}
+.split-radio input[type=radio]{accent-color:var(--accent);width:16px;height:16px}
+.split-radio label{font-size:0.82rem;font-weight:600;cursor:pointer;flex:1}
+.split-radio .sub{font-size:0.68rem;color:var(--text2)}
+
+/* img2pdf */
+.img-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:200px;overflow-y:auto;padding:2px}
+.img-thumb{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--surface2);box-shadow:var(--shadow);border:1px solid var(--border);animation:cardIn .25s var(--ease) both}
+.img-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.img-thumb .del-img{position:absolute;top:5px;right:5px;width:24px;height:24px;background:rgba(20,18,15,0.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);border:none;border-radius:50%;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:.15s var(--ease)}
+.img-thumb .del-img:hover{background:var(--red)}
+.img-thumb .del-img:active{transform:scale(.9)}
+
+/* color swatches */
+.color-swatches{display:flex;gap:8px;flex-wrap:wrap}
+.color-btn{width:28px;height:28px;padding:0;border-radius:8px;border:2px solid transparent;cursor:pointer;transition:.15s var(--ease)}
+.color-btn:hover,.color-btn.active-color{border-color:var(--accent);transform:scale(1.15);box-shadow:0 0 8px var(--accent-glow)}
+
+/* range */
+.range-row{display:flex;align-items:center;gap:8px}
+.range-dash{color:var(--text3);font-size:1rem}
+.range-preview{padding:7px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);font-size:0.74rem;color:var(--text2);font-family:'JetBrains Mono',monospace;min-height:34px;display:flex;align-items:center}
+
+/* export summary */
+.export-summary{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px}
+.export-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;font-size:0.76rem}
+.export-row .er-label{color:var(--text2)}
+.export-row .er-val{font-weight:700;font-family:'JetBrains Mono',monospace}
+
+/* pdf url */
+.pdf-url-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;display:flex;flex-direction:column;gap:8px}
+.pdf-url-top{display:flex;align-items:flex-start;gap:7px;margin-bottom:1px}
+
+/* preview modal */
+.preview-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.22s var(--ease)}
+.preview-modal.open{opacity:1;pointer-events:all}
+.preview-overlay{position:absolute;inset:0;background:rgba(20,18,15,0.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.preview-box{position:relative;background:var(--surface-glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:var(--r-lg);width:min(860px,96vw);height:min(92vh,860px);display:flex;flex-direction:column;box-shadow:var(--shadow-lg);border:1px solid var(--border);transform:scale(.96);transition:.22s var(--ease)}
+.preview-modal.open .preview-box{transform:none}
+.preview-header{padding:16px 20px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.preview-title{font-size:0.94rem;font-weight:700;color:var(--text)}
+.preview-sub{font-size:0.71rem;color:var(--text3)}
+/* scrollable canvas area — zoom is done by re-rendering at higher DPI, not CSS scale */
+.preview-body{flex:1;overflow:auto;padding:24px;background:repeating-conic-gradient(#d8d4cc 0% 25%,transparent 0% 50%) 0 0/24px 24px;display:flex;align-items:flex-start;justify-content:center;min-height:0;position:relative}
+.preview-canvas-wrap{display:inline-flex;align-items:flex-start;justify-content:center;min-width:100%}
+.preview-canvas-wrap canvas{border-radius:6px;box-shadow:0 8px 40px rgba(27,25,21,0.22),0 2px 8px rgba(27,25,21,0.12);display:block;max-width:none}
+.preview-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:10px;flex-wrap:wrap;background:var(--surface-glass)}
+.preview-nav{display:flex;align-items:center;gap:8px}
+.preview-page-info{font-size:0.76rem;font-weight:600;color:var(--text2);font-family:'JetBrains Mono',monospace;min-width:50px;text-align:center}
+.zoom-controls{display:flex;align-items:center;gap:8px}
+.zoom-label{font-size:0.73rem;font-weight:600;font-family:'JetBrains Mono',monospace;min-width:42px;text-align:center;color:var(--text2)}
+
+/* toasts */
+.toast-container{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:7px;z-index:9000;max-width:calc(100vw - 32px)}
+.toast{display:flex;align-items:center;gap:9px;padding:11px 16px;border-radius:var(--r);font-size:0.8rem;font-weight:600;animation:slideIn .25s var(--ease);box-shadow:var(--shadow-lg);min-width:200px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@keyframes slideIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.toast.success{background:rgba(236,253,245,0.92);color:#0c5e42;border:1px solid #a7f3d0}
+.toast.error{background:rgba(254,242,242,0.92);color:#8e1f3a;border:1px solid #f3c9d4}
+.toast.info{background:var(--surface-glass-strong);color:var(--text);border:1px solid var(--border)}
+
+/* ════════════ RESPONSIVE ════════════ */
+
+/* Laptop / small desktop */
+@media(max-width:1180px){
+  .side-panel.open{width:262px}
+  .panel-body{min-width:262px}
+  .pages-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;padding:16px}
+}
+
+/* Tablet — side panel floats as an overlay instead of pushing content */
+@media(max-width:900px){
+  .side-panel{
+    position:absolute;left:64px;top:0;bottom:0;z-index:420;
+    box-shadow:var(--shadow-lg);
+  }
+  .side-panel.open{width:268px}
+  .pages-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));padding:14px;gap:12px}
+  .feat-grid{grid-template-columns:repeat(3,1fr);max-width:460px}
+}
+
+/* Mobile — bottom tab bar + bottom sheet */
+@media(max-width:760px){
+  .topbar{height:56px;padding:0 12px;gap:8px}
+  .logo-text{font-size:0.92rem}
+  .logo-icon{width:29px;height:29px}
+  .topbar-sep{display:none}
+  .topbar-pill{padding:5px 10px;font-size:0.66rem}
+  .topbar-pill span{white-space:nowrap}
+  .topbar-btn{padding:9px;min-width:38px;border-radius:12px}
+  .topbar-btn .btn-label{display:none}
+  .topbar-btn.primary{padding:9px 12px}
+  .topbar-btn.primary .btn-label{display:inline}
+
+  .app-body{padding-bottom:0}
+
+  /* icon rail -> fixed bottom tab bar */
+  .icon-rail{
+    position:fixed;left:0;right:0;bottom:0;width:auto;height:var(--rail-h);
+    flex-direction:row;justify-content:space-around;align-items:stretch;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:0;
+    border-right:none;border-top:1px solid var(--border);
+    z-index:500;
+  }
+  .rail-divider{display:none}
+  .rail-btn{width:auto;flex:1;height:auto;min-height:48px;border-radius:12px;max-width:74px}
+  .rail-btn span{font-size:0.52rem}
+
+  /* main content needs room above the fixed bottom bar */
+  .main{padding-bottom:var(--rail-h)}
+  .pages-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px}
+  .empty-state{padding:34px 18px calc(var(--rail-h) + 20px)}
+  .feat-grid{grid-template-columns:repeat(2,1fr);gap:9px;max-width:380px}
+
+  /* side panel -> bottom sheet */
+  .side-panel{
+    position:fixed;left:0;right:0;bottom:0;top:auto;width:100%!important;
+    height:auto;max-height:80vh;
+    border-radius:var(--r-xl) var(--r-xl) 0 0;
+    border-right:none;border-top:1px solid var(--border);
+    transform:translateY(100%);
+    transition:transform .3s var(--ease);
+    box-shadow:0 -16px 50px rgba(20,18,15,0.22);
+    z-index:550;overflow:visible;
+  }
+  .side-panel.open{transform:translateY(0);width:100%}
+  .panel-header{padding-top:20px}
+  .panel-header::before{
+    content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);
+    width:38px;height:4px;border-radius:3px;background:var(--border2);
+  }
+  .panel-body{min-width:0;max-height:calc(80vh - 60px);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .panel-backdrop{display:block}
+  .panel-backdrop.show{opacity:1;pointer-events:all}
+  .app-body:has(.side-panel.open) .panel-backdrop{opacity:1;pointer-events:all}
+
+  .feat-grid{max-width:420px}
+  .sel-toolbar{bottom:var(--rail-h);padding:10px 12px}
+  .toast-container{left:12px;right:12px;bottom:calc(var(--rail-h) + 14px);align-items:center}
+  .toast{width:100%;max-width:420px}
+
+  .modal-box{max-width:none;width:100%;margin:0;border-radius:var(--r-xl) var(--r-xl) 0 0;align-self:flex-end}
+  .modal{align-items:flex-end}
+  .modal-box{transform:translateY(16px)}
+  .modal.open .modal-box{transform:none}
+  .modal-body{max-height:60vh}
+  .modal-footer{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+
+  .preview-modal{align-items:flex-end}
+  .preview-box{width:100%;max-height:94vh;border-radius:var(--r-xl) var(--r-xl) 0 0;transform:translateY(16px)}
+  .preview-modal.open .preview-box{transform:none}
+  .preview-footer{padding-bottom:calc(11px + env(safe-area-inset-bottom));flex-direction:column;align-items:stretch;gap:9px}
+  .preview-nav,.zoom-controls{justify-content:center}
+
+  .panel-close,.modal-close{width:36px;height:36px}
+  .mf-del{width:34px;height:34px}
+  .img-thumb .del-img{width:26px;height:26px}
+  .color-btn{width:32px;height:32px}
+  .btn{min-height:42px}
+  .btn-sm{min-height:38px}
+  .inp{min-height:42px}
+}
+
+@media(max-width:480px){
+  .pages-grid{grid-template-columns:repeat(2,1fr);gap:8px;padding:10px}
+  .feat-grid{grid-template-columns:repeat(2,1fr)}
+  .topbar{gap:6px;padding:0 10px}
+  .logo-text{display:none}
+  .topbar-pill{padding:4px 7px;gap:4px;font-size:0.62rem}
+  .pill-label{display:none}
+  .topbar-btn{padding:8px;min-width:38px;min-height:38px}
+  .topbar{overflow-x:hidden}
+  #statSelBadge,#statDelBadge{display:none!important}
+
+  /* page card action labels get tight at this width — icons stay, labels shrink out */
+  .page-actions-row{grid-template-columns:repeat(4,1fr)}
+  .pab{padding:9px 2px 8px;min-height:44px}
+  .pab-label{font-size:0.5rem}
+  .page-header{padding:8px 10px}
+  .page-canvas-wrap{padding:10px 8px;min-height:130px}
+
+  /* selection toolbar: let it wrap cleanly and keep every button reachable */
+  .sel-toolbar{padding:9px 10px;gap:6px;justify-content:center}
+  .sel-count{width:100%;text-align:center;margin:0 0 2px}
+
+  /* mode badge: clamp width on tiny screens so it can't overflow viewport */
+  .mode-badge{top:64px;font-size:0.7rem;padding:6px 14px;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* modal + sheet header/footer: stack actions full-width so nothing clips */
+  .modal-header,.preview-header{padding:14px 16px 12px}
+  .modal-title{font-size:0.84rem}
+  .modal-body{padding:14px 16px}
+  .modal-footer{padding:12px 16px;flex-direction:column;align-items:stretch}
+  .modal-footer .status-bar{order:2;width:100%;margin:4px 0}
+  .modal-footer .btn{width:100%;order:1}
+  .modal-footer .btn:last-of-type{order:0}
+
+  .merge-zone,.img-grid{margin-bottom:10px}
+  .img-grid{grid-template-columns:repeat(3,1fr);max-height:168px}
+  .mf-row{padding:8px 9px;gap:7px}
+  .mf-name{font-size:0.7rem}
+
+  .stats-row{gap:6px}
+  .stat-chip{padding:9px 4px}
+
+  .empty-h{font-size:1.2rem}
+  .empty-p{font-size:0.8rem;max-width:260px}
+  .empty-box{width:68px;height:68px}
+  .empty-ring{width:100px;height:100px}
+
+  .toast{padding:10px 14px;font-size:0.76rem}
+}
+
+@media(max-width:360px){
+  .topbar{gap:4px}
+  .topbar-btn.primary .btn-label{display:none}
+  .topbar-btn.primary{padding:8px}
+  .rail-btn span{font-size:0.46rem}
+  .pages-grid{grid-template-columns:1fr 1fr;gap:7px;padding:8px}
+  .feat-grid{grid-template-columns:1fr 1fr;gap:7px}
+  .stats-row{grid-template-columns:repeat(3,1fr);gap:5px}
+  .stat-chip .val{font-size:0.92rem}
+  .preview-footer{padding:9px 12px}
+  .zoom-controls,.preview-nav{gap:6px}
+}
+
+/* Devices that can't hover should not get sticky hover states */
+@media (hover:none){
+  .tool-card:hover,.feat-chip:hover,.page-card:hover,.split-radio:hover{transform:none}
+  .page-card:hover{box-shadow:var(--shadow)}
+}
+</style>
+</head>
+<body>
+
+<!-- BOOT SPLASH: paints instantly, hidden once the app + libraries are ready -->
+<div id="bootSplash">
+  <div class="boot-icon">
+    <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="11" height="16" rx="2" fill="white" opacity=".9"/><rect x="9" y="0" width="11" height="16" rx="2" fill="white" opacity=".4"/><rect x="6" y="8" width="7" height="1.5" rx=".75" fill="rgba(255,255,255,0.9)"/><rect x="6" y="11" width="4.5" height="1.5" rx=".75" fill="rgba(255,255,255,0.9)"/></svg>
+  </div>
+  <div class="boot-text">PDF<span>Studio</span></div>
+  <div class="boot-sub">Loading your offline PDF toolkit…</div>
+  <div class="boot-bar"></div>
+</div>
+<script>
+window.__bootStart=Date.now();
+window.__bootSafety=setTimeout(function(){
+  var el=document.getElementById('bootSplash');
+  if(el){el.classList.add('hide');setTimeout(function(){el.remove();},500);}
+},6000);
+</script>
+
+
+<div class="mode-badge" id="modeBadge">
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:middle;margin-right:5px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+  Draw Mode — drag on page to redact
+</div>
+
+<!-- TOPBAR -->
+<nav class="topbar">
+  <a class="logo" href="#">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="11" height="16" rx="2" fill="white" opacity=".9"/><rect x="9" y="0" width="11" height="16" rx="2" fill="white" opacity=".4"/><rect x="6" y="8" width="7" height="1.5" rx=".75" fill="rgba(255,255,255,0.9)"/><rect x="6" y="11" width="4.5" height="1.5" rx=".75" fill="rgba(255,255,255,0.9)"/></svg>
+    </div>
+    <div class="logo-text">PDF<span>Studio</span></div>
+  </a>
+  <div class="topbar-sep"></div>
+  <div class="topbar-pill">
+    <div class="dot"></div>
+    <span id="statPgNum">0</span><span class="pill-label"> pages</span>
+  </div>
+  <div class="topbar-pill" id="statSelBadge" style="display:none">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="statSelNum">0</span><span class="pill-label"> selected</span>
+  </div>
+  <div class="topbar-pill" id="statDelBadge" style="display:none">
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+    <span id="statDelNum">0</span><span class="pill-label"> deleted</span>
+  </div>
+  <div class="topbar-spacer"></div>
+  <button class="topbar-btn" onclick="document.getElementById('pdfInput').click()" aria-label="Open PDF">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+    <span class="btn-label">Open PDF</span>
+  </button>
+  <button class="topbar-btn primary" id="topDownloadBtn" aria-label="Export PDF">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span class="btn-label">Export PDF</span>
+  </button>
+  <input type="file" accept="application/pdf,image/*" id="pdfInput" style="display:none">
+</nav>
+
+<!-- BODY -->
+<div class="app-body">
+
+<!-- ICON RAIL -->
+<div class="icon-rail">
+  <button class="rail-btn" id="railOrder" title="Page Order" onclick="toggleRail('order')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    <span>Pages</span>
+  </button>
+  <button class="rail-btn" id="railRedact" title="Redact" onclick="toggleRail('redact')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="9" width="18" height="4" rx="1" fill="currentColor" opacity=".3"/><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    <span>Redact</span>
+    <div class="badge" id="redactBadge">0</div>
+  </button>
+  <button class="rail-btn" id="railTransform" title="Transform" onclick="toggleRail('transform')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="1 4 1 10 7 10"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></svg>
+    <span>Edit</span>
+  </button>
+  <button class="rail-btn" id="railExtract" title="Extract" onclick="toggleRail('extract')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span>Save</span>
+  </button>
+  <div class="rail-divider"></div>
+  <button class="rail-btn" id="railTools" title="Tools" onclick="toggleRail('tools')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+    <span>Tools</span>
+  </button>
+  <button class="rail-btn" id="railExport" title="Export" onclick="toggleRail('export')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/><path d="M5 20h14"/></svg>
+    <span>Export</span>
+  </button>
+</div>
+
+<!-- SIDE PANEL (slides in/out) -->
+<div class="panel-backdrop" id="panelBackdrop" onclick="closePanel()"></div>
+<aside class="side-panel" id="sidePanel">
+  <div class="panel-header" id="panelHeader">
+    <div class="panel-icon" id="panelIconEl" style="background:var(--accent-light)">
+      <svg id="panelIconSvg" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    </div>
+    <div class="panel-title" id="panelTitle">Page Order</div>
+    <button class="panel-close" onclick="closePanel()" aria-label="Close panel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="panel-body" id="panelBody">
+
+    <!-- ORDER PANEL -->
+    <div id="panel-order">
+      <div class="p-section">
+        <div class="p-label">Open File</div>
+        <div class="drop-zone" id="uploadZone">
+          <input type="file" accept="application/pdf,image/*" id="pdfInputPanel" aria-label="Choose a PDF or image file">
+          <div class="drop-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          </div>
+          <div class="drop-title">Drop PDF here</div>
+          <div class="drop-sub"><strong>Click to browse</strong> or drag &amp; drop</div>
+          <div class="drop-zone-spinner"><div class="spinner"></div><span>Opening…</span></div>
+        </div>
+        <div class="file-card" id="fileCard">
+          <div class="file-card-icon" id="fileCardIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+          <div style="flex:1;min-width:0"><div class="file-card-name" id="fileName">file.pdf</div><div class="file-card-size" id="fileSize">0 KB</div></div>
+          <button class="btn btn-ghost btn-sm" id="changeFileBtn" title="Open a different file" aria-label="Open a different file" style="flex-shrink:0;padding:7px 9px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="p-section">
+        <div class="p-label">Open from URL</div>
+        <div class="pdf-url-box">
+          <div class="pdf-url-top">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" width="15" height="15" style="flex-shrink:0;margin-top:2px"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+            <span style="font-size:0.68rem;color:var(--text2)">Paste any public PDF link</span>
+          </div>
+          <input type="text" class="inp" id="pdfUrlInput" placeholder="https://example.com/file.pdf">
+          <button class="btn btn-accent btn-full btn-sm" id="pdfUrlLoadBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Load from URL
+          </button>
+        </div>
+        <div class="status-bar" id="urlStatus" style="margin-top:6px;display:none"><span>Fetching…</span></div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-chip c-sel"><span class="val" id="selCountInfo">0</span><span class="lbl">Selected</span></div>
+        <div class="stat-chip c-del"><span class="val" id="delCountInfo">0</span><span class="lbl">Deleted</span></div>
+        <div class="stat-chip c-red"><span class="val" id="redactCountInfo">0</span><span class="lbl">Redacted</span></div>
+      </div>
+      <div class="p-section">
+        <div class="p-label">Page Sequence</div>
+        <textarea class="inp" id="orderInput" rows="2" placeholder="e.g. 1,2,3 or 3,1,4,2"></textarea>
+        <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="status-bar" id="statusBar" style="margin-top:6px"><span>Ready — load a PDF</span></div>
+        <div class="btn-group" style="margin-top:8px">
+          <button class="btn btn-accent" id="renderBtn" style="flex:1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Apply
+          </button>
+          <button class="btn btn-ghost btn-sm" id="seqBtn" title="Sequential">1→N</button>
+          <button class="btn btn-ghost btn-sm" id="revBtn" title="Reverse">↩</button>
+        </div>
+      </div>
+      <div class="p-section">
+        <div class="p-label">Range Download</div>
+        <div class="range-row">
+          <input type="number" class="inp" id="rangeFrom" placeholder="From" min="1" style="width:70px">
+          <span class="range-dash">–</span>
+          <input type="number" class="inp" id="rangeTo" placeholder="To" min="1" style="width:70px">
+          <button class="btn btn-success btn-sm" id="rangeBtn" style="flex:1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Get
+          </button>
+        </div>
+        <div class="range-preview" id="rangePreview" style="margin-top:6px">e.g. pages 7–22</div>
+      </div>
+    </div>
+
+    <!-- REDACT PANEL -->
+    <div id="panel-redact" style="display:none">
+      <div class="p-section">
+        <div class="p-label">Draw & Redact</div>
+        <p style="font-size:0.74rem;color:var(--text2);line-height:1.6;margin-bottom:10px">Draw boxes over sensitive content to permanently black it out.</p>
+        <button class="btn btn-accent btn-full" id="toggleRedactBtn" style="margin-bottom:10px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Enable Draw Mode
+        </button>
+        <div class="p-label" style="margin-bottom:6px">Box Color</div>
+        <div class="color-swatches">
+          <button class="color-btn active-color" data-color="#ffffff" style="background:#fff;border-color:#aaa" title="White"></button>
+          <button class="color-btn" data-color="#000000" style="background:#000" title="Black"></button>
+          <button class="color-btn" data-color="#1a1e2a" style="background:#1a1e2a;border-color:#555" title="Dark"></button>
+          <button class="color-btn" data-color="#fbbf24" style="background:#fbbf24" title="Yellow"></button>
+          <button class="color-btn" data-color="#f87171" style="background:#f87171" title="Red"></button>
+        </div>
+      </div>
+      <button class="btn btn-danger btn-full" id="clearRedactsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+        Clear All Redactions
+      </button>
+    </div>
+
+    <!-- TRANSFORM PANEL -->
+    <div id="panel-transform" style="display:none">
+      <div class="p-section">
+        <div class="p-label">Rotate Selected</div>
+        <div class="btn-group">
+          <button class="btn btn-ghost btn-sm" style="flex:1" id="rotLeftBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+            90° Left
+          </button>
+          <button class="btn btn-ghost btn-sm" style="flex:1" id="rotRightBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.13-9.36L23 10"/></svg>
+            90° Right
+          </button>
+          <button class="btn btn-ghost btn-sm" style="flex:1" id="rot180Btn">↕ 180°</button>
+        </div>
+      </div>
+      <div class="p-section">
+        <div class="p-label">Crop Selected (pt)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div><div style="font-size:0.61rem;color:var(--text3);margin-bottom:3px">Top</div><input type="number" class="inp" id="cropTop" value="0" min="0"></div>
+          <div><div style="font-size:0.61rem;color:var(--text3);margin-bottom:3px">Bottom</div><input type="number" class="inp" id="cropBot" value="0" min="0"></div>
+          <div><div style="font-size:0.61rem;color:var(--text3);margin-bottom:3px">Left</div><input type="number" class="inp" id="cropLeft" value="0" min="0"></div>
+          <div><div style="font-size:0.61rem;color:var(--text3);margin-bottom:3px">Right</div><input type="number" class="inp" id="cropRight" value="0" min="0"></div>
+        </div>
+        <button class="btn btn-amber btn-full" id="cropBtn" style="margin-top:8px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 2 6 22"/><polyline points="18 2 18 22"/><path d="M2 12h20"/></svg>
+          Apply Crop to Selected
+        </button>
+      </div>
+    </div>
+
+    <!-- EXTRACT PANEL -->
+    <div id="panel-extract" style="display:none">
+      <div class="p-section">
+        <div class="p-label">Output Filename</div>
+        <div style="position:relative;margin-bottom:10px">
+          <input type="text" class="inp" id="extractFilename" placeholder="output">
+          <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:0.65rem;font-weight:700;color:var(--text3);pointer-events:none" id="extractExt">.pdf</span>
+        </div>
+        <div class="p-label">Export Format</div>
+        <div class="btn-group" id="imgFormatRow" style="margin-bottom:10px">
+          <button class="btn btn-ghost active-fmt" data-fmt="png" style="flex:1">PNG</button>
+          <button class="btn btn-ghost" data-fmt="jpeg" style="flex:1">JPEG</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <span style="font-size:0.72rem;color:var(--text2)">Scale</span>
+          <input type="number" class="inp" id="imgScale" value="2" min="1" max="4" step="0.5" style="width:70px">
+          <span style="font-size:0.72rem;color:var(--text3)">×</span>
+        </div>
+        <button class="btn btn-purple btn-full" id="dlSelImgBtn" style="margin-bottom:6px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Save Pages as Images
+        </button>
+        <button class="btn btn-success btn-full" id="dlSelPdfBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Save Pages as PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- TOOLS PANEL -->
+    <div id="panel-tools" style="display:none">
+      <div class="p-section">
+        <div class="p-label">PDF Tools</div>
+        <div class="tool-card tc-merge" id="openMergeBtn">
+          <div class="tool-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-3"/><path d="M15 3H9a1 1 0 000 2h6a1 1 0 000-2z"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg></div>
+          <div><div class="tool-card-name">Merge PDFs</div><div class="tool-card-desc">Combine multiple files into one</div></div>
+          <div class="tool-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+        </div>
+        <div class="tool-card tc-split" id="openSplitBtn">
+          <div class="tool-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <div><div class="tool-card-name">Split PDF</div><div class="tool-card-desc">Divide into separate files</div></div>
+          <div class="tool-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+        </div>
+        <div class="tool-card tc-img" id="openImg2PdfBtn">
+          <div class="tool-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+          <div><div class="tool-card-name">Images → PDF</div><div class="tool-card-desc">Convert JPG / PNG to PDF</div></div>
+          <div class="tool-card-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+        </div>
+      </div>
+      <p style="font-size:0.67rem;color:var(--text3);line-height:1.6;padding:8px 0;border-top:1px solid var(--border);display:flex;align-items:flex-start;gap:5px">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        All processing is 100% local — nothing ever leaves your device.
+      </p>
+    </div>
+
+    <!-- EXPORT PANEL -->
+    <div id="panel-export" style="display:none">
+      <div class="p-section">
+        <div class="p-label">Output Filename</div>
+        <div style="position:relative;margin-bottom:8px">
+          <input type="text" class="inp" id="exportFilename" placeholder="output.pdf" style="padding-right:52px">
+          <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:0.65rem;font-weight:700;color:var(--text3);pointer-events:none">.pdf</span>
+        </div>
+        <div class="p-label">Download</div>
+        <button class="btn btn-success btn-full" id="downloadAllBtn" style="margin-bottom:6px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download All Pages
+        </button>
+        <button class="btn btn-blue btn-full" id="downloadSelBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+          Download Selected Pages
+        </button>
+      </div>
+      <div class="p-section">
+        <div class="p-label">Summary</div>
+        <div class="export-summary">
+          <div class="export-row"><span class="er-label">Selected pages</span><span class="er-val" style="color:var(--blue)" id="selCountInfo2">0</span></div>
+          <div class="export-row"><span class="er-label">Deleted pages</span><span class="er-val" style="color:var(--red)" id="delCountInfo2">0</span></div>
+          <div class="export-row"><span class="er-label">Redacted boxes</span><span class="er-val" style="color:var(--amber)" id="redactCountInfo2">0</span></div>
+          <div class="export-row"><span class="er-label">Rotated pages</span><span class="er-val" style="color:var(--green)" id="rotCountInfo">0</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="mainContent">
+  <div class="empty-state" id="emptyState">
+    <input type="file" accept="application/pdf,image/*" id="pdfInputMain" style="display:none">
+    <div class="empty-ring">
+      <div class="empty-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      </div>
+    </div>
+    <div class="empty-h">Drop a PDF to begin</div>
+    <p class="empty-p">Everything runs in your browser — secure, private, and instant. No uploads, no accounts.<br><span style="color:var(--text3);font-size:0.78rem">Dropping an image instead? It'll convert straight to PDF.</span></p>
+    <button class="btn btn-accent" onclick="document.getElementById('pdfInputMain').click()" style="border-radius:30px;padding:11px 26px;font-size:0.85rem;gap:9px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15" height="15"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      <strong>Click to browse</strong>&nbsp;or drag &amp; drop
+    </button>
+    <div class="feat-grid">
+      <div class="feat-chip" onclick="toggleRail('order');document.getElementById('pdfInput').click()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" width="22" height="22"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <div class="fc-name">Reorder</div><div class="fc-desc">Rearrange pages</div>
+      </div>
+      <div class="feat-chip" onclick="toggleRail('redact')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.8" width="22" height="22"><rect x="3" y="9" width="18" height="4" rx="1" fill="var(--red)" opacity=".3"/><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <div class="fc-name">Redact</div><div class="fc-desc">Cover sensitive text</div>
+      </div>
+      <div class="feat-chip" onclick="toggleRail('transform')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.8" width="22" height="22"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        <div class="fc-name">Rotate</div><div class="fc-desc">Fix orientation</div>
+      </div>
+      <div class="feat-chip" onclick="toggleRail('extract')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" width="22" height="22"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <div class="fc-name">Extract</div><div class="fc-desc">Save as images</div>
+      </div>
+      <div class="feat-chip" onclick="document.getElementById('openMergeBtn').click()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8" width="22" height="22"><path d="M8 6H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-3"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <div class="fc-name">Merge</div><div class="fc-desc">Combine PDFs</div>
+      </div>
+      <div class="feat-chip" onclick="document.getElementById('openSplitBtn').click()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="1.8" width="22" height="22"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        <div class="fc-name">Split</div><div class="fc-desc">Divide by range</div>
+      </div>
+    </div>
+  </div>
+  <div id="pagesGrid" class="pages-grid" style="display:none"></div>
+  <div class="sel-toolbar" id="selToolbar">
+    <span class="sel-count" id="selCountBar">0 selected</span>
+    <button class="btn btn-ghost btn-sm" id="selAllBtn">All</button>
+    <button class="btn btn-ghost btn-sm" id="selNoneBtn">None</button>
+    <button class="btn btn-danger btn-sm" id="delSelBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+      Delete
+    </button>
+    <button class="btn btn-amber btn-sm" id="rotSelBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.13-9.36L23 10"/></svg>
+      Rotate
+    </button>
+    <button class="btn btn-ghost btn-sm" id="dlSelImgToolbarBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Images
+    </button>
+    <button class="btn btn-success btn-sm" id="dlSelToolbarBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      PDF
+    </button>
+  </div>
+</main>
+</div>
+
+<div class="toast-container" id="toasts"></div>
+
+<!-- PREVIEW MODAL -->
+<div class="preview-modal" id="previewModal">
+  <div class="preview-overlay" id="previewOverlay"></div>
+  <div class="preview-box">
+    <div class="preview-header">
+      <div><div class="preview-title" id="previewTitle">Page Preview</div><div class="preview-sub" id="previewSubtitle"></div></div>
+      <button class="modal-close" id="previewClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="preview-body" id="previewBodyEl"><div class="preview-canvas-wrap"><canvas id="previewCanvas"></canvas></div><div class="preview-loading" id="previewLoading"><div class="spinner"></div></div></div>
+    <div class="preview-footer">
+      <div class="preview-nav">
+        <button class="btn btn-ghost btn-sm" id="prevPageBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <span class="preview-page-info" id="previewPageInfo">1 / 1</span>
+        <button class="btn btn-ghost btn-sm" id="nextPageBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg></button>
+      </div>
+      <div class="zoom-controls">
+        <button class="btn btn-ghost btn-sm" id="zoomOutBtn">−</button>
+        <span class="zoom-label" id="zoomLabel">150%</span>
+        <button class="btn btn-ghost btn-sm" id="zoomInBtn">+</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-accent btn-sm" id="previewDlImgBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Save Image
+        </button>
+        <button class="btn btn-ghost btn-sm" id="previewCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MERGE MODAL -->
+<div class="modal" id="mergeModal">
+  <div class="modal-overlay" id="mergeOverlay"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" width="18" height="18"><path d="M8 6H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-3"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>Merge PDFs</div>
+      <button class="modal-close" id="mergeClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="merge-zone" id="mergeZone">
+        <input type="file" accept="application/pdf" id="mergeInput" multiple>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8" style="margin:0 auto 8px;display:block"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <p style="font-size:0.8rem;color:var(--text2)"><strong style="color:var(--blue)">Click or drag</strong> multiple PDFs here</p>
+        <p style="font-size:0.67rem;color:var(--text3);margin-top:3px">Files merged in order listed below</p>
+      </div>
+      <div class="merge-file-list" id="mergeFileList"></div>
+      <div style="font-size:0.74rem;color:var(--text2)">Total: <strong id="mergeTotalPages" style="color:var(--blue)">0</strong> pages across <strong id="mergeTotalFiles" style="color:var(--blue)">0</strong> files</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="mergeClearBtn">Clear All</button>
+      <div class="status-bar" id="mergeStatus" style="flex:1"><span>Add files above</span></div>
+      <button class="btn btn-blue" id="mergeDoBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M8 6H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-3"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        Merge & Download
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SPLIT MODAL -->
+<div class="modal" id="splitModal">
+  <div class="modal-overlay" id="splitOverlay"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" width="18" height="18"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Split PDF</div>
+      <button class="modal-close" id="splitClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="p-label" style="margin-bottom:9px">Split Method</div>
+      <div class="split-radio-group">
+        <div class="split-radio active" id="splitOpt1" onclick="setSplitMode('each')"><input type="radio" name="split" checked><label>Each page</label><span class="sub">One file per page</span></div>
+        <div class="split-radio" id="splitOpt2" onclick="setSplitMode('range')"><input type="radio" name="split"><label>Custom ranges</label><span class="sub">Define page ranges</span></div>
+        <div class="split-radio" id="splitOpt3" onclick="setSplitMode('half')"><input type="radio" name="split"><label>Split in half</label><span class="sub">Two equal parts</span></div>
+      </div>
+      <div id="splitRangeArea" style="display:none;margin-top:10px;flex-direction:column;gap:6px">
+        <div class="p-label">Ranges (one per line)</div>
+        <textarea class="inp" id="splitRangeInput" rows="3" placeholder="1-3&#10;5-8&#10;10-15"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="splitCloseBtn">Cancel</button>
+      <div class="status-bar" id="splitStatus" style="flex:1"><span>Ready</span></div>
+      <button class="btn btn-danger" id="splitDoBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Split & Download
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- IMG2PDF MODAL -->
+<div class="modal" id="img2pdfModal">
+  <div class="modal-overlay" id="img2pdfOverlay"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title"><svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2" width="18" height="18"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>Images → PDF</div>
+      <button class="modal-close" id="img2pdfClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="merge-zone" id="imgZone" style="border-color:rgba(124,58,237,0.3)">
+        <input type="file" accept="image/*" id="imgInput" multiple>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="1.8" style="margin:0 auto 8px;display:block"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <p style="font-size:0.8rem;color:var(--text2)"><strong style="color:var(--purple)">Click or drag</strong> JPG / PNG images</p>
+      </div>
+      <div class="img-grid" id="imgGrid"></div>
+      <div style="font-size:0.74rem;color:var(--text2);margin:8px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span>Images added: <strong id="imgCount" style="color:var(--purple)">0</strong></span>
+        <span id="imgSourceName" style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--purple);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%"></span>
+      </div>
+      <div class="p-label" style="margin-bottom:7px">Page Size</div>
+      <div class="btn-group" id="pageSizeRow">
+        <button class="btn btn-ghost active-size" data-size="fit" style="flex:1">Fit Image</button>
+        <button class="btn btn-ghost" data-size="A4" style="flex:1">A4</button>
+        <button class="btn btn-ghost" data-size="Letter" style="flex:1">Letter</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="imgClearBtn">Clear All</button>
+      <div class="status-bar" id="img2pdfStatus" style="flex:1"><span>Add images above</span></div>
+      <button class="btn btn-purple" id="img2pdfDoBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Create PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+// ─── STATE ───
+let pdfDoc=null,originalFile=null,totalPages=0;
+let pageOrder=[],selectedPages=new Set(),deletedPages=new Set();
+let redactions={},pageRotations={},redactColor='#ffffff';
+let isRedacting=false,imgFormat='png',imgScaleVal=2;
+let currentPanel=null;
+
+// ─── PANEL CONFIG ───
+const panelConfig={
+  order:{title:'Page Order',icon:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',stroke:'var(--accent)',bg:'var(--accent-light)'},
+  redact:{title:'Redact Pages',icon:'<rect x="3" y="9" width="18" height="4" rx="1" fill="currentColor" opacity=".3"/><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>',stroke:'var(--red)',bg:'var(--red-light)'},
+  transform:{title:'Transform',icon:'<polyline points="1 4 1 10 7 10"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/>',stroke:'var(--amber)',bg:'var(--amber-light)'},
+  extract:{title:'Extract & Save',icon:'<path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',stroke:'var(--green)',bg:'var(--green-light)'},
+  tools:{title:'PDF Tools',icon:'<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>',stroke:'var(--blue)',bg:'var(--blue-light)'},
+  export:{title:'Export',icon:'<polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/><path d="M5 20h14"/>',stroke:'var(--purple)',bg:'var(--purple-light)'},
+};
+
+function toggleRail(id){
+  if(currentPanel===id){closePanel();return;}
+  openPanel(id);
+}
+function openPanel(id){
+  currentPanel=id;
+  const sp=document.getElementById('sidePanel');
+  sp.classList.add('open');
+  document.getElementById('panelBackdrop')?.classList.add('show');
+  // hide all panels
+  ['order','redact','transform','extract','tools','export'].forEach(p=>{
+    document.getElementById('panel-'+p).style.display=p===id?'':'none';
+  });
+  // update header
+  const cfg=panelConfig[id];
+  document.getElementById('panelTitle').textContent=cfg.title;
+  document.getElementById('panelIconSvg').innerHTML=cfg.icon;
+  document.getElementById('panelIconSvg').setAttribute('stroke',cfg.stroke);
+  document.getElementById('panelIconEl').style.background=cfg.bg;
+  // update rail active state
+  document.querySelectorAll('.rail-btn').forEach(b=>b.classList.remove('active'));
+  const rb=document.getElementById('rail'+id.charAt(0).toUpperCase()+id.slice(1));
+  if(rb)rb.classList.add('active');
+}
+function closePanel(){
+  currentPanel=null;
+  document.getElementById('sidePanel').classList.remove('open');
+  document.getElementById('panelBackdrop')?.classList.remove('show');
+  document.querySelectorAll('.rail-btn').forEach(b=>b.classList.remove('active'));
+}
+
+// ─── STATUS BAR ───
+const statusBar=document.getElementById('statusBar');
+const progressBar=document.getElementById('progressBar');
+const progressFill=document.getElementById('progressFill');
+
+// ─── FILE INPUT ───
+const pdfInput=document.getElementById('pdfInput');
+const pdfInputPanel=document.getElementById('pdfInputPanel');
+const pdfInputMain=document.getElementById('pdfInputMain');
+[pdfInput,pdfInputPanel,pdfInputMain].forEach(inp=>{
+  if(inp)inp.addEventListener('change',e=>{if(e.target.files[0])handleIncomingFile(e.target.files[0]);e.target.value='';});
+});
+document.getElementById('changeFileBtn')?.addEventListener('click',()=>{
+  document.getElementById('uploadZone').classList.remove('has-file');
+  pdfInputPanel.click();
+});
+
+// Accepts either a PDF (loads it) or an image (routes to Images → PDF with a thumbnail preview)
+function handleIncomingFile(f){
+  if(!f)return;
+  if(f.type==='application/pdf'){loadFile(f);return;}
+  if(f.type.startsWith('image/')){
+    showToast('Image detected — opening Images → PDF','info');
+    openPanel('tools');
+    document.getElementById('img2pdfModal').classList.add('open');
+    addImgFiles([f]);
+    return;
+  }
+  showToast('Unsupported file type','error');
+}
+
+// ─── DRAG ───
+const uploadZone=document.getElementById('uploadZone');
+const emptyState=document.getElementById('emptyState');
+uploadZone.addEventListener('dragover',e=>{e.preventDefault();uploadZone.classList.add('drag')});
+uploadZone.addEventListener('dragleave',()=>uploadZone.classList.remove('drag'));
+uploadZone.addEventListener('drop',e=>{e.preventDefault();uploadZone.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)handleIncomingFile(f);});
+// Main content area drag-over highlight
+document.addEventListener('dragover',e=>{e.preventDefault();if(emptyState.style.display!=='none'||!pdfDoc)emptyState.classList.add('drag-over');});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget||!document.body.contains(e.relatedTarget))emptyState.classList.remove('drag-over');});
+document.addEventListener('drop',e=>{
+  e.preventDefault();
+  emptyState.classList.remove('drag-over');
+  const f=e.dataTransfer.files[0];
+  if(f&&(emptyState.style.display!=='none'||!pdfDoc))handleIncomingFile(f);
+});
+
+// ─── FILENAME USER-EDIT TRACKING ───
+['exportFilename','extractFilename'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('input',()=>{el._userEdited=!!el.value.trim();});
+});
+
+// ─── AUTO-OPEN PANEL ON DESKTOP (on page load) ───
+if(window.innerWidth>=761){
+  // Open order panel on load so the panel is visible from the start
+  openPanel('order');
+}
+
+// ─── FILE CARD THUMBNAIL (PDF icon vs. image preview) ───
+function setFileCardThumb(file){
+  const iconEl=document.getElementById('fileCardIcon');
+  if(!iconEl)return;
+  if(file&&file.type&&file.type.startsWith('image/')){
+    const url=URL.createObjectURL(file);
+    iconEl.innerHTML=`<img src="${url}" alt="">`;
+    iconEl.style.background='var(--purple-light)';
+    iconEl.style.borderColor='rgba(109,63,209,0.18)';
+  }else{
+    iconEl.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+    iconEl.style.background='var(--red-light)';
+    iconEl.style.borderColor='rgba(200,30,74,0.15)';
+  }
+}
+
+// ─── LOAD FILE ───
+async function loadFile(file){
+  originalFile=file;
+  setStatus('Loading '+file.name+'…',true);
+  setProgress(10);
+  const zone=document.getElementById('uploadZone');
+  if(zone)zone.classList.add('uploading');
+  try{
+    const buf=await file.arrayBuffer();
+    pdfDoc=await pdfjsLib.getDocument({data:buf}).promise;
+    totalPages=pdfDoc.numPages;
+    pageOrder=Array.from({length:totalPages},(_,i)=>i+1);
+    selectedPages.clear();deletedPages.clear();redactions={};pageRotations={};
+    setFileCardThumb(file);
+    document.getElementById('fileName').textContent=file.name;
+    document.getElementById('fileSize').textContent=formatBytes(file.size);
+    document.getElementById('fileCard').classList.add('show');
+    if(zone)zone.classList.add('has-file');
+    document.getElementById('statPgNum').textContent=totalPages;
+    // auto-populate orderInput with page numbers
+    document.getElementById('orderInput').value=pageOrder.join(',');
+    // set default output filenames
+    const baseName=file.name.replace(/\.pdf$/i,'');
+    const exportFn=document.getElementById('exportFilename');
+    const extractFn=document.getElementById('extractFilename');
+    if(exportFn&&!exportFn._userEdited)exportFn.value=baseName+'_export';
+    if(extractFn&&!extractFn._userEdited)extractFn.value=baseName;
+    // reflect the open file as the document/title context
+    document.title=file.name+' — PDF Studio';
+    setProgress(30);
+    await renderAllPages();
+    setProgress(0);
+    setStatus(file.name+' — '+totalPages+' pages',false);
+    updateInfo();
+    document.getElementById('emptyState').style.display='none';
+    document.getElementById('pagesGrid').style.display='grid';
+    openPanel('order');
+  }catch(e){showToast('Failed to load: '+e.message,'error');setStatus('Load failed','error');setProgress(0);}
+  finally{if(zone)zone.classList.remove('uploading');}
+}
+
+// ─── RENDER ALL PAGES ───
+async function renderAllPages(){
+  setStatus('Rendering pages…',true);
+  const grid=document.getElementById('pagesGrid');
+  grid.innerHTML='';
+  const total=pageOrder.length;
+  for(let i=0;i<total;i++){
+    const pg=pageOrder[i];
+    setProgress(30+Math.round((i/total)*60));
+    const card=await buildPageCard(pg,i+1,total);
+    grid.appendChild(card);
+  }
+  setProgress(100);
+  setStatus(total+(total===1?' page':' pages'),false);
+  setTimeout(()=>setProgress(0),400);
+}
+
+// ─── BUILD CARD ───
+async function buildPageCard(pgNum,displayIdx,total){
+  const card=document.createElement('div');
+  card.className='page-card'+(selectedPages.has(pgNum)?' selected':'')+(deletedPages.has(pgNum)?' deleted':'');
+  card.dataset.pg=pgNum;
+  card.style.animationDelay=(displayIdx*0.03)+'s';
+
+  const page=await pdfDoc.getPage(pgNum);
+  const rot=(pageRotations[pgNum]||0);
+  // Higher scale for crisper thumbnails
+  const vp=page.getViewport({scale:2.2,rotation:rot});
+  const canvas=document.createElement('canvas');
+  canvas.width=vp.width;canvas.height=vp.height;
+  const ctx=canvas.getContext('2d');
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  if(redactions[pgNum]){
+    redactions[pgNum].forEach(r=>{
+      ctx.fillStyle=r.color;
+      ctx.fillRect(r.x*vp.width,r.y*vp.height,r.w*vp.width,r.h*vp.height);
+    });
+  }
+
+  const isSel=selectedPages.has(pgNum);
+  const isDel=deletedPages.has(pgNum);
+
+  card.innerHTML=`
+    <div class="page-header">
+      <span class="page-num"><strong>${displayIdx}</strong><span style="color:var(--text3);font-weight:400"> / ${total}</span> <span class="pg-orig">p${pgNum}</span></span>
+      ${isSel?'<span style="font-size:0.6rem;font-weight:800;color:var(--blue);background:var(--blue-light);border-radius:20px;padding:2px 8px;letter-spacing:.3px">SELECTED</span>':''}
+    </div>
+    <div class="page-canvas-wrap" id="canvasWrap${pgNum}" style="position:relative">
+      ${isDel?`<div class="page-del-overlay">
+        <div class="page-del-overlay-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+          Deleted
+        </div>
+        
+      </div>`:''}
+    </div>
+    <div class="page-actions-row">
+      <button class="pab pab-view" onclick="previewPage(${pgNum})" title="View full page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="pab-label">View</span>
+      </button>
+      <button class="pab pab-rotate" onclick="rotatePage(${pgNum})" title="Rotate 90°">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.13-9.36L23 10"/></svg>
+        <span class="pab-label">Rotate</span>
+      </button>
+      <button class="pab pab-select ${isSel?'is-sel':''}" onclick="toggleSelect(${pgNum})" title="${isSel?'Deselect':'Select'}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${isSel?'<polyline points="20 6 9 17 4 12"/>':'<rect x="3" y="3" width="18" height="18" rx="3"/>'}</svg>
+        <span class="pab-label">${isSel?'Desel.':'Select'}</span>
+      </button>
+      <button class="pab ${isDel?'pab-delete is-del':'pab-delete'}" onclick="toggleDelete(${pgNum})" title="${isDel?'Restore':'Delete'}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${isDel?'<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>':'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>'}
+        </svg>
+        <span class="pab-label">${isDel?'Restore':'Delete'}</span>
+      </button>
+    </div>`;
+
+  const wrap=card.querySelector('#canvasWrap'+pgNum);
+  const redactCanvas=document.createElement('canvas');
+  redactCanvas.className='redact-canvas';
+  const cw=document.createElement('div');
+  cw.className='redact-wrap';
+  cw.style.cssText='display:inline-block;max-width:100%;';
+  canvas.style.cssText='max-width:100%;height:auto;display:block;border-radius:4px;box-shadow:0 3px 12px rgba(27,25,21,0.15)';
+  cw.appendChild(canvas);cw.appendChild(redactCanvas);
+  wrap.appendChild(cw);
+  setupRedactCanvas(redactCanvas,canvas,pgNum);
+  return card;
+}
+
+// ─── REDACT CANVAS ───
+function setupRedactCanvas(rc,mainCanvas,pgNum){
+  function sync(){rc.width=mainCanvas.offsetWidth;rc.height=mainCanvas.offsetHeight;}
+  sync();new ResizeObserver(sync).observe(mainCanvas);
+  let drawing=false,sx=0,sy=0;
+  rc.addEventListener('mousedown',e=>{
+    if(!isRedacting)return;drawing=true;
+    const r=rc.getBoundingClientRect();sx=e.clientX-r.left;sy=e.clientY-r.top;
+  });
+  rc.addEventListener('mousemove',e=>{
+    if(!drawing||!isRedacting)return;
+    const r=rc.getBoundingClientRect();
+    const cx=e.clientX-r.left,cy=e.clientY-r.top;
+    const ctx=rc.getContext('2d');
+    ctx.clearRect(0,0,rc.width,rc.height);
+    ctx.fillStyle=redactColor;
+    ctx.globalAlpha=0.6;
+    ctx.fillRect(sx,sy,cx-sx,cy-sy);
+    ctx.globalAlpha=1;
+    ctx.strokeStyle='rgba(255,107,53,.7)';
+    ctx.lineWidth=1.5;
+    ctx.strokeRect(sx,sy,cx-sx,cy-sy);
+  });
+  rc.addEventListener('mouseup',e=>{
+    if(!drawing||!isRedacting)return;drawing=false;
+    const r=rc.getBoundingClientRect();
+    const cx=e.clientX-r.left,cy=e.clientY-r.top;
+    const x=Math.min(sx,cx)/rc.width,y=Math.min(sy,cy)/rc.height;
+    const w=Math.abs(cx-sx)/rc.width,h=Math.abs(cy-sy)/rc.height;
+    if(w>0.01&&h>0.01){
+      if(!redactions[pgNum])redactions[pgNum]=[];
+      redactions[pgNum].push({x,y,w,h,color:redactColor});
+      updateInfo();
+    }
+    const ctx=rc.getContext('2d');ctx.clearRect(0,0,rc.width,rc.height);
+    // redraw on main canvas
+    const mctx=mainCanvas.getContext('2d');
+    if(redactions[pgNum]){
+      redactions[pgNum].forEach(rr=>{
+        mctx.fillStyle=rr.color;
+        mctx.fillRect(rr.x*mainCanvas.width,rr.y*mainCanvas.height,rr.w*mainCanvas.width,rr.h*mainCanvas.height);
+      });
+    }
+  });
+}
+
+// ─── PAGE ACTIONS ───
+function toggleSelect(pg){
+  if(selectedPages.has(pg))selectedPages.delete(pg);else selectedPages.add(pg);
+  updateInfo();
+  rerenderCard(pg);
+}
+function toggleDelete(pg){
+  if(deletedPages.has(pg))deletedPages.delete(pg);else deletedPages.add(pg);
+  updateInfo();
+  rerenderCard(pg);
+}
+function rotatePage(pg){
+  pageRotations[pg]=((pageRotations[pg]||0)+90)%360;
+  rerenderCard(pg);updateInfo();
+}
+async function rerenderCard(pg){
+  const card=document.querySelector('[data-pg="'+pg+'"]');
+  if(!card)return;
+  const i=pageOrder.indexOf(pg);
+  if(i<0)return;
+  const overlay=document.createElement('div');
+  overlay.className='card-busy-overlay';
+  overlay.innerHTML='<div class="spinner"></div>';
+  card.appendChild(overlay);
+  const newCard=await buildPageCard(pg,i+1,pageOrder.length);
+  card.replaceWith(newCard);
+}
+
+// ─── ORDER ───
+document.getElementById('renderBtn').addEventListener('click',async()=>{
+  if(!pdfDoc){showToast('Load a PDF first','error');return;}
+  const val=document.getElementById('orderInput').value.trim();
+  if(val){
+    const nums=val.split(/[,\s]+/).map(Number).filter(n=>n>=1&&n<=totalPages);
+    if(nums.length){pageOrder=nums;await renderAllPages();showToast('Order applied','success');}
+  }else{await renderAllPages();showToast('Refreshed','info');}
+});
+document.getElementById('seqBtn').addEventListener('click',()=>{
+  if(!pdfDoc)return;
+  pageOrder=Array.from({length:totalPages},(_,i)=>i+1);
+  document.getElementById('orderInput').value='';
+  renderAllPages();showToast('Sequential order','info');
+});
+document.getElementById('revBtn').addEventListener('click',()=>{
+  if(!pdfDoc)return;
+  pageOrder=[...pageOrder].reverse();
+  document.getElementById('orderInput').value=pageOrder.join(',');
+  renderAllPages();showToast('Reversed','info');
+});
+
+// ─── RANGE ───
+document.getElementById('rangeBtn').addEventListener('click',async()=>{
+  if(!pdfDoc||!originalFile){showToast('Load a PDF first','error');return;}
+  const from=parseInt(document.getElementById('rangeFrom').value)||1;
+  const to=parseInt(document.getElementById('rangeTo').value)||totalPages;
+  if(from<1||to>totalPages||from>to){showToast('Invalid range','error');return;}
+  const restore=setBtnBusy(document.getElementById('rangeBtn'),'Extracting…');
+  try{
+    const buf=await originalFile.arrayBuffer();
+    const src=await PDFLib.PDFDocument.load(buf);
+    const d=await PDFLib.PDFDocument.create();
+    const idxs=Array.from({length:to-from+1},(_,i)=>i+from-1);
+    const pages=await d.copyPages(src,idxs);
+    pages.forEach(p=>d.addPage(p));
+    triggerDownload(await d.save(),'application/pdf',`pages_${from}-${to}.pdf`);
+    showToast(`Pages ${from}–${to} downloaded`,'success');
+  }catch(e){showToast('Extract failed: '+e.message,'error');}
+  finally{restore();}
+});
+['rangeFrom','rangeTo'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{
+    const f=document.getElementById('rangeFrom').value;
+    const t=document.getElementById('rangeTo').value;
+    document.getElementById('rangePreview').textContent=f&&t?`Pages ${f}–${t}`:'e.g. pages 7–22';
+  });
+});
+
+// ─── PDF URL ───
+document.getElementById('pdfUrlLoadBtn').addEventListener('click',async()=>{
+  const url=document.getElementById('pdfUrlInput').value.trim();
+  if(!url){showToast('Enter a URL','error');return;}
+  const st=document.getElementById('urlStatus');
+  st.style.display='flex';st.innerHTML='<div class="spinner"></div><span>Fetching…</span>';
+  try{
+    const res=await fetch('https://corsproxy.io/?'+encodeURIComponent(url));
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const buf=await res.arrayBuffer();
+    const fname=url.split('/').pop().split('?')[0]||'loaded.pdf';
+    const file=new File([buf],fname,{type:'application/pdf'});
+    st.style.display='none';
+    await loadFile(file);
+  }catch(e){st.innerHTML='<span>Failed: '+e.message+'</span>';showToast('Failed to load URL','error');}
+});
+
+// ─── REDACT ───
+document.getElementById('toggleRedactBtn').addEventListener('click',()=>{
+  isRedacting=!isRedacting;
+  document.getElementById('toggleRedactBtn').textContent=isRedacting?'Disable Draw Mode':'Enable Draw Mode';
+  document.getElementById('toggleRedactBtn').className=isRedacting?'btn btn-danger btn-full':'btn btn-accent btn-full';
+  document.getElementById('modeBadge').classList.toggle('show',isRedacting);
+  document.querySelectorAll('.redact-canvas').forEach(c=>c.classList.toggle('active',isRedacting));
+});
+document.querySelectorAll('.color-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.color-btn').forEach(b=>b.classList.remove('active-color'));
+    btn.classList.add('active-color');redactColor=btn.dataset.color;
+  });
+});
+document.getElementById('clearRedactsBtn').addEventListener('click',()=>{
+  redactions={};renderAllPages();updateInfo();showToast('Redactions cleared','info');
+});
+
+// ─── ROTATE SELECTED ───
+document.getElementById('rotLeftBtn').addEventListener('click',()=>{
+  if(!selectedPages.size){showToast('Select pages first','error');return;}
+  selectedPages.forEach(pg=>{pageRotations[pg]=((pageRotations[pg]||0)-90+360)%360;});
+  renderAllPages();updateInfo();showToast('Rotated left','success');
+});
+document.getElementById('rotRightBtn').addEventListener('click',()=>{
+  if(!selectedPages.size){showToast('Select pages first','error');return;}
+  selectedPages.forEach(pg=>{pageRotations[pg]=((pageRotations[pg]||0)+90)%360;});
+  renderAllPages();updateInfo();showToast('Rotated right','success');
+});
+document.getElementById('rot180Btn').addEventListener('click',()=>{
+  if(!selectedPages.size){showToast('Select pages first','error');return;}
+  selectedPages.forEach(pg=>{pageRotations[pg]=((pageRotations[pg]||0)+180)%360;});
+  renderAllPages();updateInfo();showToast('Rotated 180°','success');
+});
+document.getElementById('rotSelBtn').addEventListener('click',()=>{
+  if(!selectedPages.size){showToast('Select pages first','error');return;}
+  selectedPages.forEach(pg=>{pageRotations[pg]=((pageRotations[pg]||0)+90)%360;});
+  renderAllPages();updateInfo();
+});
+
+// ─── CROP ───
+document.getElementById('cropBtn').addEventListener('click',async()=>{
+  if(!pdfDoc||!originalFile||!selectedPages.size){showToast('Select pages first','error');return;}
+  const top=parseFloat(document.getElementById('cropTop').value)||0;
+  const bot=parseFloat(document.getElementById('cropBot').value)||0;
+  const left=parseFloat(document.getElementById('cropLeft').value)||0;
+  const right=parseFloat(document.getElementById('cropRight').value)||0;
+  const restore=setBtnBusy(document.getElementById('cropBtn'),'Cropping…');
+  try{
+    const buf=await originalFile.arrayBuffer();
+    const doc=await PDFLib.PDFDocument.load(buf);
+    const pages=doc.getPages();
+    selectedPages.forEach(pg=>{
+      const p=pages[pg-1];if(!p)return;
+      const{width,height}=p.getSize();
+      p.setCropBox(left,bot,width-left-right,height-top-bot);
+    });
+    triggerDownload(await doc.save(),'application/pdf','cropped.pdf');
+    showToast('Cropped PDF downloaded','success');
+  }catch(e){showToast('Crop failed: '+e.message,'error');}
+  finally{restore();}
+});
+
+// ─── EXTRACT ───
+document.getElementById('imgFormatRow').querySelectorAll('.btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#imgFormatRow .btn').forEach(b=>b.classList.remove('active-fmt'));
+    btn.classList.add('active-fmt');imgFormat=btn.dataset.fmt;
+    const extEl=document.getElementById('extractExt');
+    if(extEl)extEl.textContent='.'+imgFormat;
+  });
+});
+document.getElementById('imgScale').addEventListener('change',e=>{imgScaleVal=parseFloat(e.target.value)||2;});
+
+async function renderPageToBlob(pgNum,scale,fmt){
+  const page=await pdfDoc.getPage(pgNum);
+  const rot=pageRotations[pgNum]||0;
+  const vp=page.getViewport({scale,rotation:rot});
+  const canvas=document.createElement('canvas');
+  canvas.width=vp.width;canvas.height=vp.height;
+  const ctx=canvas.getContext('2d');
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  if(redactions[pgNum])redactions[pgNum].forEach(r=>{ctx.fillStyle=r.color;ctx.fillRect(r.x*vp.width,r.y*vp.height,r.w*vp.width,r.h*vp.height);});
+  return new Promise(res=>canvas.toBlob(res,'image/'+fmt,0.92));
+}
+
+document.getElementById('dlSelImgBtn').addEventListener('click',async()=>{
+  const pages=selectedPages.size>0?[...selectedPages]:pageOrder.filter(p=>!deletedPages.has(p));
+  if(!pdfDoc||!pages.length){showToast('No pages to export','error');return;}
+  const extractFn=document.getElementById('extractFilename');
+  const baseName=(extractFn&&extractFn.value.trim())||( originalFile?originalFile.name.replace(/\.pdf$/i,''):'page');
+  setStatus('Exporting images…',true);
+  for(const pg of pages){
+    const blob=await renderPageToBlob(pg,imgScaleVal,imgFormat);
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;
+    a.download=pages.length===1?`${baseName}.${imgFormat}`:`${baseName}_p${pg}.${imgFormat}`;
+    a.click();URL.revokeObjectURL(url);
+    await new Promise(r=>setTimeout(r,80));
+  }
+  setStatus('Done',false);
+  showToast(`${pages.length} images downloaded`,'success');
+});
+
+document.getElementById('dlSelImgToolbarBtn').addEventListener('click',()=>document.getElementById('dlSelImgBtn').click());
+
+async function buildExportPdf(pages){
+  const buf=await originalFile.arrayBuffer();
+  const src=await PDFLib.PDFDocument.load(buf);
+  const d=await PDFLib.PDFDocument.create();
+  for(const pg of pages){
+    const[cp]=await d.copyPages(src,[pg-1]);
+    const rot=pageRotations[pg]||0;
+    if(rot){const r=cp.getRotation();cp.setRotation(PDFLib.degrees((r.angle+rot)%360));}
+    // embed redaction
+    if(redactions[pg]){
+      const{width,height}=cp.getSize();
+      redactions[pg].forEach(r=>{
+        const c=PDFLib.rgb(...hexToRgb(r.color));
+        cp.drawRectangle({x:r.x*width,y:(1-r.y-r.h)*height,width:r.w*width,height:r.h*height,color:c,borderWidth:0});
+      });
+    }
+    d.addPage(cp);
+  }
+  return d.save();
+}
+function hexToRgb(hex){
+  const r=parseInt(hex.slice(1,3),16)/255;
+  const g=parseInt(hex.slice(3,5),16)/255;
+  const b=parseInt(hex.slice(5,7),16)/255;
+  return[r,g,b];
+}
+
+async function downloadPdfPages(pages,fname){
+  setStatus('Building PDF…',true);
+  try{const bytes=await buildExportPdf(pages);triggerDownload(bytes,'application/pdf',fname);showToast('PDF downloaded','success');}
+  catch(e){showToast('Export failed: '+e.message,'error');}
+  setStatus('Done','');
+}
+
+function getExportFilename(panel){
+  const inp=document.getElementById(panel==='export'?'exportFilename':'extractFilename');
+  const val=inp?inp.value.trim():'';
+  const base=val||( originalFile?originalFile.name.replace(/\.pdf$/i,''):'output');
+  return base.replace(/\.pdf$/i,'')+'.pdf';
+}
+
+document.getElementById('dlSelPdfBtn').addEventListener('click',()=>{
+  const pages=selectedPages.size>0?[...selectedPages]:pageOrder.filter(p=>!deletedPages.has(p));
+  if(!pages.length){showToast('No pages to export','error');return;}
+  downloadPdfPages(pages,getExportFilename('extract'));
+});
+document.getElementById('dlSelToolbarBtn').addEventListener('click',()=>document.getElementById('dlSelPdfBtn').click());
+
+// ─── EXPORT ───
+document.getElementById('downloadAllBtn').addEventListener('click',()=>{
+  if(!pdfDoc||!originalFile){showToast('Load a PDF first','error');return;}
+  const pages=pageOrder.filter(p=>!deletedPages.has(p));
+  downloadPdfPages(pages,getExportFilename('export'));
+});
+document.getElementById('downloadSelBtn').addEventListener('click',()=>{
+  if(!selectedPages.size){showToast('Select pages first','error');return;}
+  downloadPdfPages([...selectedPages],getExportFilename('export'));
+});
+document.getElementById('topDownloadBtn').addEventListener('click',()=>{
+  if(!pdfDoc||!originalFile){showToast('Load a PDF first','error');return;}
+  const pages=pageOrder.filter(p=>!deletedPages.has(p));
+  downloadPdfPages(pages,getExportFilename('export'));
+});
+
+// ─── SELECT TOOLBAR ───
+document.getElementById('selAllBtn').addEventListener('click',()=>{
+  pageOrder.forEach(p=>selectedPages.add(p));
+  renderAllPages();updateInfo();
+});
+document.getElementById('selNoneBtn').addEventListener('click',()=>{
+  selectedPages.clear();renderAllPages();updateInfo();
+});
+document.getElementById('delSelBtn').addEventListener('click',()=>{
+  selectedPages.forEach(p=>deletedPages.add(p));
+  selectedPages.clear();renderAllPages();updateInfo();showToast('Pages deleted','info');
+});
+
+// ─── PREVIEW ───
+let previewPg=1,previewZoom=0.5;
+const previewModal=document.getElementById('previewModal');
+async function computeFitZoom(pg){
+  try{
+    const page=await pdfDoc.getPage(pg);
+    const rot=pageRotations[pg]||0;
+    const vp=page.getViewport({scale:1,rotation:rot});
+    const body=document.getElementById('previewBodyEl');
+    const pad=48;
+    const availW=Math.max(120,(body?body.clientWidth:800)-pad);
+    const availH=Math.max(120,(body?body.clientHeight:800)-pad);
+    let z=Math.min(availW/vp.width,availH/vp.height,1);
+    z=Math.max(0.25,Math.min(2,z));
+    return Math.round(z*20)/20;
+  }catch(e){return 0.5;}
+}
+async function previewPage(pg){
+  previewPg=pg;previewZoom=await computeFitZoom(pg);
+  await drawPreview();
+  previewModal.classList.add('open');
+  // scroll to center after render
+  requestAnimationFrame(()=>{
+    const body=document.getElementById('previewBodyEl');
+    if(body){body.scrollTop=(body.scrollHeight-body.clientHeight)/2;body.scrollLeft=(body.scrollWidth-body.clientWidth)/2;}
+  });
+}
+async function drawPreview(){
+  const loadingEl=document.getElementById('previewLoading');
+  if(loadingEl)loadingEl.classList.add('show');
+  const canvas=document.getElementById('previewCanvas');
+  const page=await pdfDoc.getPage(previewPg);
+  const rot=pageRotations[previewPg]||0;
+  // Render at zoom * devicePixelRatio for crisp output — no CSS scaling
+  const dpr=window.devicePixelRatio||1;
+  const baseScale=previewZoom*2*dpr;
+  const vp=page.getViewport({scale:baseScale,rotation:rot});
+  canvas.width=vp.width;canvas.height=vp.height;
+  // Display size = logical pixels (no CSS transform)
+  canvas.style.width=(vp.width/dpr)+'px';
+  canvas.style.height=(vp.height/dpr)+'px';
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  if(redactions[previewPg])redactions[previewPg].forEach(r=>{ctx.fillStyle=r.color;ctx.fillRect(r.x*vp.width,r.y*vp.height,r.w*vp.width,r.h*vp.height);});
+  document.getElementById('previewTitle').textContent='Page '+previewPg;
+  document.getElementById('previewSubtitle').textContent=`${Math.round(vp.width/dpr)}×${Math.round(vp.height/dpr)}px`;
+  document.getElementById('previewPageInfo').textContent=previewPg+' / '+totalPages;
+  document.getElementById('zoomLabel').textContent=Math.round(previewZoom*100)+'%';
+  if(loadingEl)loadingEl.classList.remove('show');
+}
+document.getElementById('previewClose').addEventListener('click',()=>previewModal.classList.remove('open'));
+document.getElementById('previewCloseBtn').addEventListener('click',()=>previewModal.classList.remove('open'));
+document.getElementById('previewOverlay').addEventListener('click',()=>previewModal.classList.remove('open'));
+document.getElementById('prevPageBtn').addEventListener('click',()=>{if(previewPg>1){previewPg--;drawPreview();}});
+document.getElementById('nextPageBtn').addEventListener('click',()=>{if(previewPg<totalPages){previewPg++;drawPreview();}});
+document.getElementById('zoomInBtn').addEventListener('click',()=>{
+  previewZoom=Math.min(5,parseFloat((previewZoom+0.25).toFixed(2)));
+  drawPreview().then(()=>{
+    const b=document.getElementById('previewBodyEl');
+    if(b){b.scrollTop=(b.scrollHeight-b.clientHeight)/2;b.scrollLeft=(b.scrollWidth-b.clientWidth)/2;}
+  });
+});
+document.getElementById('zoomOutBtn').addEventListener('click',()=>{
+  previewZoom=Math.max(0.25,parseFloat((previewZoom-0.25).toFixed(2)));
+  drawPreview().then(()=>{
+    const b=document.getElementById('previewBodyEl');
+    if(b){b.scrollTop=(b.scrollHeight-b.clientHeight)/2;b.scrollLeft=(b.scrollWidth-b.clientWidth)/2;}
+  });
+});
+// Ctrl+scroll zoom in preview
+document.getElementById('previewBodyEl')?.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey){
+    e.preventDefault();
+    previewZoom=Math.min(5,Math.max(0.25,parseFloat((previewZoom-(e.deltaY>0?0.15:-0.15)).toFixed(2))));
+    drawPreview();
+  }},{passive:false});
+document.getElementById('previewDlImgBtn').addEventListener('click',async()=>{
+  const extractFn=document.getElementById('extractFilename');
+  const baseName=(extractFn&&extractFn.value.trim())||(originalFile?originalFile.name.replace(/\.pdf$/i,''):'page');
+  const restore=setBtnBusy(document.getElementById('previewDlImgBtn'),'Saving…');
+  try{
+    const blob=await renderPageToBlob(previewPg,3,imgFormat);
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=`${baseName}_p${previewPg}.${imgFormat}`;a.click();URL.revokeObjectURL(url);
+    showToast('Image saved','success');
+  }catch(e){showToast('Save failed: '+e.message,'error');}
+  finally{restore();}
+});
+
+// ─── MERGE ───
+let mergeFiles=[];
+document.getElementById('openMergeBtn').addEventListener('click',()=>document.getElementById('mergeModal').classList.add('open'));
+document.getElementById('mergeClose').addEventListener('click',()=>document.getElementById('mergeModal').classList.remove('open'));
+document.getElementById('mergeOverlay').addEventListener('click',()=>document.getElementById('mergeModal').classList.remove('open'));
+const mergeZone=document.getElementById('mergeZone');
+const mergeInput=document.getElementById('mergeInput');
+mergeZone.addEventListener('dragover',e=>{e.preventDefault();mergeZone.classList.add('drag')});
+mergeZone.addEventListener('dragleave',()=>mergeZone.classList.remove('drag'));
+mergeZone.addEventListener('drop',e=>{e.preventDefault();mergeZone.classList.remove('drag');addMergeFiles(Array.from(e.dataTransfer.files).filter(f=>f.type==='application/pdf'));});
+mergeInput.addEventListener('change',e=>{addMergeFiles(Array.from(e.target.files));e.target.value='';});
+
+async function addMergeFiles(files){
+  if(!files.length)return;
+  const st=document.getElementById('mergeStatus');
+  if(st)st.innerHTML='<div class="spinner"></div><span>Reading files…</span>';
+  for(const f of files){
+    const buf=await f.arrayBuffer();
+    const doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;
+    mergeFiles.push({file:f,buf,pages:doc.numPages});
+  }
+  renderMergeList();
+  if(st)st.innerHTML=`<span>${mergeFiles.length} file${mergeFiles.length===1?'':'s'} ready</span>`;
+}
+function renderMergeList(){
+  const list=document.getElementById('mergeFileList');list.innerHTML='';
+  let total=0;
+  mergeFiles.forEach((f,i)=>{
+    total+=f.pages;
+    const row=document.createElement('div');row.className='mf-row';
+    row.innerHTML=`<div class="mf-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><span class="mf-name">${f.file.name}</span><span class="mf-pages">${f.pages}p</span><button class="mf-del" onclick="mergeFiles.splice(${i},1);renderMergeList()">✕</button>`;
+    list.appendChild(row);
+  });
+  document.getElementById('mergeTotalPages').textContent=total;
+  document.getElementById('mergeTotalFiles').textContent=mergeFiles.length;
+}
+document.getElementById('mergeClearBtn').addEventListener('click',()=>{mergeFiles=[];renderMergeList();});
+document.getElementById('mergeDoBtn').addEventListener('click',async()=>{
+  if(!mergeFiles.length){showToast('Add files first','error');return;}
+  const st=document.getElementById('mergeStatus');
+  st.innerHTML='<div class="spinner"></div><span>Merging…</span>';
+  try{
+    const d=await PDFLib.PDFDocument.create();
+    for(const f of mergeFiles){
+      const src=await PDFLib.PDFDocument.load(f.buf);
+      const pages=await d.copyPages(src,src.getPageIndices());
+      pages.forEach(p=>d.addPage(p));
+    }
+    triggerDownload(await d.save(),'application/pdf','merged.pdf');
+    showToast('Merged PDF downloaded','success');
+    st.innerHTML='<span>Done ✓</span>';
+    setTimeout(()=>document.getElementById('mergeModal').classList.remove('open'),1200);
+  }catch(e){showToast('Merge failed: '+e.message,'error');st.innerHTML='<span>Failed</span>';}
+});
+
+// ─── SPLIT ───
+let splitMode='each';
+document.getElementById('openSplitBtn').addEventListener('click',()=>document.getElementById('splitModal').classList.add('open'));
+document.getElementById('splitClose').addEventListener('click',()=>document.getElementById('splitModal').classList.remove('open'));
+document.getElementById('splitCloseBtn').addEventListener('click',()=>document.getElementById('splitModal').classList.remove('open'));
+document.getElementById('splitOverlay').addEventListener('click',()=>document.getElementById('splitModal').classList.remove('open'));
+function setSplitMode(m){
+  splitMode=m;
+  document.querySelectorAll('.split-radio').forEach(r=>r.classList.remove('active'));
+  const map={each:'splitOpt1',range:'splitOpt2',half:'splitOpt3'};
+  document.getElementById(map[m]).classList.add('active');
+  document.getElementById('splitRangeArea').style.display=m==='range'?'flex':'none';
+}
+document.getElementById('splitDoBtn').addEventListener('click',async()=>{
+  if(!pdfDoc||!originalFile){showToast('Load a PDF first','error');return;}
+  const st=document.getElementById('splitStatus');
+  st.innerHTML='<div class="spinner"></div><span>Splitting…</span>';
+  try{
+    const buf=await originalFile.arrayBuffer();
+    const srcDoc=await PDFLib.PDFDocument.load(buf);
+    const base=originalFile.name.replace('.pdf','');
+    if(splitMode==='each'){
+      for(let pg=0;pg<totalPages;pg++){
+        const d=await PDFLib.PDFDocument.create();
+        const[c]=await d.copyPages(srcDoc,[pg]);d.addPage(c);
+        triggerDownload(await d.save(),'application/pdf',`${base}_page${pg+1}.pdf`);
+        await new Promise(r=>setTimeout(r,80));
+      }
+      showToast(`${totalPages} files downloaded`,'success');
+    }else if(splitMode==='half'){
+      const mid=Math.floor(totalPages/2);
+      const d1=await PDFLib.PDFDocument.create(),d2=await PDFLib.PDFDocument.create();
+      const p1=await d1.copyPages(srcDoc,Array.from({length:mid},(_,i)=>i));
+      const p2=await d2.copyPages(srcDoc,Array.from({length:totalPages-mid},(_,i)=>i+mid));
+      p1.forEach(p=>d1.addPage(p));p2.forEach(p=>d2.addPage(p));
+      triggerDownload(await d1.save(),'application/pdf',`${base}_part1.pdf`);
+      await new Promise(r=>setTimeout(r,100));
+      triggerDownload(await d2.save(),'application/pdf',`${base}_part2.pdf`);
+      showToast('Split in 2 parts','success');
+    }else{
+      const lines=document.getElementById('splitRangeInput').value.split('\n').map(l=>l.trim()).filter(Boolean);
+      let count=0;
+      for(const line of lines){
+        const m=line.match(/^(\d+)[\s\-–]+(\d+)$/);if(!m)continue;
+        const from=parseInt(m[1])-1,to=parseInt(m[2])-1;
+        if(from<0||to>=totalPages||from>to)continue;
+        const d=await PDFLib.PDFDocument.create();
+        const pages=await d.copyPages(srcDoc,Array.from({length:to-from+1},(_,i)=>i+from));
+        pages.forEach(p=>d.addPage(p));
+        triggerDownload(await d.save(),'application/pdf',`${base}_${m[1]}-${m[2]}.pdf`);
+        await new Promise(r=>setTimeout(r,100));count++;
+      }
+      showToast(`${count} parts downloaded`,'success');
+    }
+    st.innerHTML='<span>Done ✓</span>';
+    setTimeout(()=>document.getElementById('splitModal').classList.remove('open'),1200);
+  }catch(e){showToast('Split failed: '+e.message,'error');st.innerHTML='<span>Failed</span>';}
+});
+
+// ─── IMG2PDF ───
+let imgFiles=[],imgPageSize='fit';
+document.getElementById('openImg2PdfBtn').addEventListener('click',()=>document.getElementById('img2pdfModal').classList.add('open'));
+document.getElementById('img2pdfClose').addEventListener('click',()=>document.getElementById('img2pdfModal').classList.remove('open'));
+document.getElementById('img2pdfOverlay').addEventListener('click',()=>document.getElementById('img2pdfModal').classList.remove('open'));
+const imgZone=document.getElementById('imgZone');
+const imgInput=document.getElementById('imgInput');
+imgZone.addEventListener('dragover',e=>{e.preventDefault();imgZone.classList.add('drag')});
+imgZone.addEventListener('dragleave',()=>imgZone.classList.remove('drag'));
+imgZone.addEventListener('drop',e=>{e.preventDefault();imgZone.classList.remove('drag');addImgFiles(Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/')));});
+imgInput.addEventListener('change',e=>{addImgFiles(Array.from(e.target.files));e.target.value='';});
+function addImgFiles(files){imgFiles=[...imgFiles,...files];renderImgGrid();}
+function renderImgGrid(){
+  const grid=document.getElementById('imgGrid');grid.innerHTML='';
+  imgFiles.forEach((f,i)=>{
+    const url=URL.createObjectURL(f);
+    const d=document.createElement('div');d.className='img-thumb';
+    d.innerHTML=`<img src="${url}" alt="${f.name}" loading="lazy"><button class="del-img" onclick="imgFiles.splice(${i},1);renderImgGrid()" aria-label="Remove ${f.name}">✕</button>`;
+    grid.appendChild(d);
+  });
+  document.getElementById('imgCount').textContent=imgFiles.length;
+  const nameEl=document.getElementById('imgSourceName');
+  if(nameEl)nameEl.textContent=imgFiles.length===1?imgFiles[0].name:'';
+}
+document.getElementById('imgClearBtn').addEventListener('click',()=>{imgFiles=[];renderImgGrid();});
+document.querySelectorAll('#pageSizeRow .btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#pageSizeRow .btn').forEach(b=>b.classList.remove('active-size'));
+    btn.classList.add('active-size');imgPageSize=btn.dataset.size;
+  });
+});
+document.getElementById('img2pdfDoBtn').addEventListener('click',async()=>{
+  if(!imgFiles.length){showToast('Add images first','error');return;}
+  const st=document.getElementById('img2pdfStatus');
+  st.innerHTML='<div class="spinner"></div><span>Creating PDF…</span>';
+  try{
+    const newDoc=await PDFLib.PDFDocument.create();
+    for(const f of imgFiles){
+      const buf=await f.arrayBuffer();
+      let img;
+      if(f.type==='image/png')img=await newDoc.embedPng(buf);
+      else img=await newDoc.embedJpg(buf);
+      const A4=[595,842],Letter=[612,792];
+      let pgW,pgH;
+      if(imgPageSize==='A4'){pgW=A4[0];pgH=A4[1];}
+      else if(imgPageSize==='Letter'){pgW=Letter[0];pgH=Letter[1];}
+      else{pgW=img.width;pgH=img.height;}
+      const pg=newDoc.addPage([pgW,pgH]);
+      const sc=Math.min(pgW/img.width,pgH/img.height);
+      const w=img.width*sc,h=img.height*sc;
+      pg.drawImage(img,{x:(pgW-w)/2,y:(pgH-h)/2,width:w,height:h});
+    }
+    const outName=imgFiles.length===1?imgFiles[0].name.replace(/\.[^.]+$/,'')+'.pdf':'images.pdf';
+    triggerDownload(await newDoc.save(),'application/pdf',outName);
+    showToast(`PDF from ${imgFiles.length} images created`,'success');
+    st.innerHTML='<span>Done ✓</span>';
+    setTimeout(()=>document.getElementById('img2pdfModal').classList.remove('open'),1200);
+  }catch(e){showToast('Failed: '+e.message,'error');st.innerHTML='<span>Failed</span>';}
+});
+
+// ─── HELPERS ───
+function triggerDownload(bytes,mime,filename){
+  const blob=new Blob([bytes],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+}
+function setBtnBusy(btn,busyLabel){
+  if(!btn)return()=>{};
+  const orig=btn.innerHTML;
+  btn.disabled=true;
+  btn.innerHTML=`<div class="spinner"></div><span>${busyLabel}</span>`;
+  return ()=>{btn.disabled=false;btn.innerHTML=orig;};
+}
+function setStatus(text,loading){
+  statusBar.innerHTML=loading?`<div class="spinner"></div><span>${text}</span>`:`<span>${text}</span>`;
+}
+function setProgress(pct){
+  if(pct>0){progressBar.classList.add('show');progressFill.style.width=pct+'%';}
+  else{progressBar.classList.remove('show');progressFill.style.width='0%';}
+}
+function updateInfo(){
+  const sn=selectedPages.size,dn=deletedPages.size;
+  let tr=0;Object.values(redactions).forEach(a=>tr+=a.length);
+  let tro=0;Object.values(pageRotations).forEach(r=>{if(r!==0)tro++;});
+  document.getElementById('selCountInfo').textContent=sn;
+  document.getElementById('delCountInfo').textContent=dn;
+  document.getElementById('redactCountInfo').textContent=tr;
+  const si2=document.getElementById('selCountInfo2');
+  const di2=document.getElementById('delCountInfo2');
+  const ri2=document.getElementById('redactCountInfo2');
+  const roi=document.getElementById('rotCountInfo');
+  if(si2)si2.textContent=sn;if(di2)di2.textContent=dn;if(ri2)ri2.textContent=tr;if(roi)roi.textContent=tro;
+  document.getElementById('statSelBadge').style.display=sn>0?'flex':'none';
+  document.getElementById('statSelNum').textContent=sn;
+  document.getElementById('statDelBadge').style.display=dn>0?'flex':'none';
+  document.getElementById('statDelNum').textContent=dn;
+  document.getElementById('selToolbar').classList.toggle('show',sn>0);
+  document.getElementById('selCountBar').textContent=sn+' selected';
+  const rb=document.getElementById('redactBadge');
+  rb.textContent=tr;rb.classList.toggle('show',tr>0);
+}
+function formatBytes(b){
+  if(b<1024)return b+' B';
+  if(b<1024*1024)return(b/1024).toFixed(1)+' KB';
+  return(b/1024/1024).toFixed(2)+' MB';
+}
+function showToast(msg,type='info'){
+  const t=document.getElementById('toasts');
+  const d=document.createElement('div');d.className='toast '+type;
+  const icons={success:'✓',error:'✕',info:'·'};
+  d.innerHTML=`<span style="font-weight:900;font-size:1rem">${icons[type]||'·'}</span> ${msg}`;
+  t.appendChild(d);
+  setTimeout(()=>{d.style.transition='opacity .3s';d.style.opacity='0';setTimeout(()=>d.remove(),300);},2800);
+}
+
+// ─── PWA: SERVICE WORKER (offline caching + installability) ───
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('service-worker.js').then(reg=>{
+      reg.addEventListener('updatefound',()=>{
+        const nw=reg.installing;
+        if(!nw)return;
+        nw.addEventListener('statechange',()=>{
+          if(nw.state==='activated'&&navigator.serviceWorker.controller){
+            showToast('App updated — refresh to get the latest version','info');
+          }
+        });
+      });
+    }).catch(()=>{/* offline support simply won't be available; app still works online */});
+  });
+}
+window.addEventListener('online',()=>showToast('Back online','success'));
+window.addEventListener('offline',()=>showToast('You are offline — app keeps working','info'));
+
+// ─── BOOT SPLASH: hide once everything above has run (libs loaded, UI wired up) ───
+(function hideBootSplash(){
+  clearTimeout(window.__bootSafety);
+  const el=document.getElementById('bootSplash');
+  if(!el)return;
+  const elapsed=Date.now()-(window.__bootStart||Date.now());
+  const wait=Math.max(0,400-elapsed); // keep it on screen at least 400ms, no jarring flash
+  setTimeout(()=>{
+    el.classList.add('hide');
+    setTimeout(()=>el.remove(),500);
+  },wait);
+})();
+</script>
+</body>
+</html>
