@@ -1249,10 +1249,10 @@ window.__bootSafety=setTimeout(function(){
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 // ─── STATE ───
 let pdfDoc=null,originalFile=null,totalPages=0;
@@ -1386,7 +1386,18 @@ async function loadFile(file){
   if(zone)zone.classList.add('uploading');
   try{
     const buf=await file.arrayBuffer();
-    pdfDoc=await pdfjsLib.getDocument({data:buf}).promise;
+    pageRenderCache.clear();
+    try{
+      pdfDoc=await pdfjsLib.getDocument({data:buf}).promise;
+    }catch(loadErr){
+      // Some PDFs (e.g. Chrome/Claude "print to PDF" exports) contain pattern
+      // objects that trip the fast-path parser. Retry with safer, non-streaming options.
+      if(/not been resolved|resolved yet|pattern_p/i.test(loadErr.message||'')){
+        pdfDoc=await pdfjsLib.getDocument({data:buf,disableAutoFetch:true,disableStream:true,stopAtErrors:false}).promise;
+      }else{
+        throw loadErr;
+      }
+    }
     totalPages=pdfDoc.numPages;
     pageOrder=Array.from({length:totalPages},(_,i)=>i+1);
     selectedPages.clear();deletedPages.clear();redactions={};pageRotations={};
@@ -1418,18 +1429,32 @@ async function loadFile(file){
   finally{if(zone)zone.classList.remove('uploading');}
 }
 
+// ─── PAGE RENDER CACHE ───
+// Caches the raw rasterized page (pre-redaction) keyed by "pageNum_rotation".
+// Any action that doesn't change the page's pixels (select, delete-toggle,
+// reordering) can then reuse the cached canvas instead of re-decoding the PDF.
+const pageRenderCache=new Map();
+function cloneCanvas(src){
+  const c=document.createElement('canvas');
+  c.width=src.width;c.height=src.height;
+  c.getContext('2d').drawImage(src,0,0);
+  return c;
+}
+
 // ─── RENDER ALL PAGES ───
 async function renderAllPages(){
   setStatus('Rendering pages…',true);
   const grid=document.getElementById('pagesGrid');
-  grid.innerHTML='';
   const total=pageOrder.length;
+  const frag=document.createDocumentFragment();
   for(let i=0;i<total;i++){
     const pg=pageOrder[i];
     setProgress(30+Math.round((i/total)*60));
     const card=await buildPageCard(pg,i+1,total);
-    grid.appendChild(card);
+    frag.appendChild(card);
   }
+  grid.innerHTML='';
+  grid.appendChild(frag);
   setProgress(100);
   setStatus(total+(total===1?' page':' pages'),false);
   setTimeout(()=>setProgress(0),400);
@@ -1442,14 +1467,24 @@ async function buildPageCard(pgNum,displayIdx,total){
   card.dataset.pg=pgNum;
   card.style.animationDelay=(displayIdx*0.03)+'s';
 
-  const page=await pdfDoc.getPage(pgNum);
   const rot=(pageRotations[pgNum]||0);
-  // Higher scale for crisper thumbnails
-  const vp=page.getViewport({scale:2.2,rotation:rot});
-  const canvas=document.createElement('canvas');
-  canvas.width=vp.width;canvas.height=vp.height;
+  const cacheKey=pgNum+'_'+rot;
+  let canvas;
+  if(pageRenderCache.has(cacheKey)){
+    // Instant: reuse the already-rasterized page, skip the PDF decode entirely.
+    canvas=cloneCanvas(pageRenderCache.get(cacheKey));
+  }else{
+    const page=await pdfDoc.getPage(pgNum);
+    // Higher scale for crisper thumbnails
+    const vp=page.getViewport({scale:2.2,rotation:rot});
+    canvas=document.createElement('canvas');
+    canvas.width=vp.width;canvas.height=vp.height;
+    const ctx0=canvas.getContext('2d');
+    await page.render({canvasContext:ctx0,viewport:vp}).promise;
+    pageRenderCache.set(cacheKey,cloneCanvas(canvas));
+  }
+  const vp={width:canvas.width,height:canvas.height};
   const ctx=canvas.getContext('2d');
-  await page.render({canvasContext:ctx,viewport:vp}).promise;
   if(redactions[pgNum]){
     redactions[pgNum].forEach(r=>{
       ctx.fillStyle=r.color;
